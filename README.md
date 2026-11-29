@@ -155,6 +155,13 @@ For a permanent install, use the published add-on at <https://addons.mozilla.org
 - The manifest lists five claude.ai API paths, and five read-only `GET` requests to them are all the code makes. Chrome ignores the path in host permissions, though, so it grants access to all of claude.ai and says so at install ("Read and change your data on claude.ai"). What keeps the extension to those five reads is this public code, the signed release checksums and store review, not the browser. See [SECURITY.md](SECURITY.md) for the full permission breakdown and a test you can run yourself.
 - Full privacy policy: <https://claude-monitor.com/privacy>
 
+## Further reading
+
+Write-ups and videos by others about Claude's usage limits and this extension:
+
+- [How I Keep Track of My Claude Usage Limits](https://www.gotsheet.xyz/p/how-i-keep-track-of-my-claude-usage-limits), by Eamonn Cottrell: a write-up on using the extension day to day.
+- [How to Track Claude Usage Limits in Chrome (Free Extension)](https://www.youtube.com/watch?v=kQiyrSNLwtg), by Eamonn Cottrell: a short video walkthrough of the extension.
+
 ## Contributing
 
 Bug reports and feature requests are welcome via [GitHub Issues](https://github.com/claude-monitor/claude-monitor-browser-extension/issues).
