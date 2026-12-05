@@ -5,15 +5,17 @@
  * limits exist (/usage answers with every field null there). Two transports
  * carry them:
  *   - classic chat: a `message_limit` server-sent event on .../completion;
- *   - unified interface (2026-10): binary Connect frames on
- *     /claudeai-rpc/...ConversationService/StreamTimeline.
+ *   - unified interface (2026-10): Connect frames on
+ *     /claudeai-rpc/...ConversationService/StreamTimeline, first as a binary
+ *     body and since 2026-12 base64-encoded, one per server-sent event.
  *
  * Privacy boundary: this file extracts only the limit fields (utilization and
  * reset time of the 5-hour and 7-day windows) and never turns any other byte
  * into text. Event-stream lines are matched on their raw bytes and only the
  * limit event's line is decoded; StreamTimeline frames are matched on the
  * bytes of the "5h"/"7d" labels and walked as numbers and lengths. Compressed
- * frames (the reply) are skipped unread; only their 5-byte header is read. A
+ * frames (the reply) are skipped unread; only their 5-byte header is read
+ * (when the frames come as events, from the first 8 base64 characters). A
  * PerformAction request (a send, but also opening a chat) is noticed by its
  * URL alone; no request body is ever read. It stores nothing and sends nothing else: the figures go to the
  * extension's own bar script on this page (window.postMessage, same origin).
@@ -89,7 +91,9 @@
 
   function scannerFor(kind, type) {
     if (kind.type === 'timeline') {
-      return type.includes('application/connect+proto') ? (response) => scanTimeline(response.body) : null;
+      if (type.includes('application/connect+proto')) return (response) => scanTimeline(response.body);
+      if (type.includes('text/event-stream')) return (response) => scanTimelineEvents(response.body);
+      return null;
     }
     if (type.includes('text/event-stream')) return (response) => scanEventStream(response.body, kind.orgId);
     // A send refused at the limit answers with JSON instead of a stream, and
@@ -254,6 +258,74 @@
         readFrame(payload);
       }
     }
+  }
+
+  // The same stream as server-sent events (observed 2026-12-05): each `data:`
+  // line is one of the frames above, header included, in base64. A line's
+  // first 8 characters give the header: a reply frame or the end frame goes no
+  // further. Only a plain frame is decoded whole, to bytes, for readFrame.
+  async function scanTimelineEvents(body) {
+    if (!body) return;
+    const reader = body.getReader();
+    let carry = null;      // start of a line the previous chunk cut off
+    let skipping = false;  // inside a line too long to be the limits frame
+    let bytes = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      bytes += value.byteLength;
+      if (bytes > MAX_BYTES) { reader.cancel().catch(() => {}); return; }
+      let start = 0;
+      for (let nl = value.indexOf(0x0A); nl !== -1; nl = value.indexOf(0x0A, start)) {
+        if (!skipping) timelineEvent(carry ? concat(carry, value.subarray(start, nl)) : value.subarray(start, nl));
+        carry = null;
+        skipping = false;
+        start = nl + 1;
+      }
+      if (!skipping && start < value.length) {
+        carry = carry ? concat(carry, value.subarray(start)) : value.slice(start);
+        if (carry.length > MAX_LINE) {
+          // Still marks a reply, from the header alone.
+          eventHeader(carry);
+          carry = null;
+          skipping = true;
+        }
+      }
+    }
+  }
+
+  function timelineEvent(line) {
+    const head = eventHeader(line);
+    if (!head || head.flags !== 0x00) return;
+    const end = line[line.length - 1] === 0x0D ? line.length - 1 : line.length;
+    const frames = fromBase64(line, head.at, end);
+    if (!frames) return;
+    // One frame per event so far; any that follow it in the line are read too.
+    for (let pos = 0; pos + FRAME_HEADER <= frames.length;) {
+      const flags = frames[pos];
+      const next = pos + FRAME_HEADER + frameLength(frames, pos);
+      if (next > frames.length) return;
+      if (flags & 0x02) { /* end of stream */ }
+      else if (flags & 0x01) sawReply = true;
+      else if (flags === 0x00) readFrame(frames.subarray(pos + FRAME_HEADER, next));
+      pos = next;
+    }
+  }
+
+  // The header of the frame a `data:` line starts with, or null for any other
+  // line. A compressed frame is a reply going by.
+  function eventHeader(line) {
+    if (!startsWith(line, DATA_PREFIX)) return null;
+    const at = line[DATA_PREFIX.length] === 0x20 ? DATA_PREFIX.length + 1 : DATA_PREFIX.length;
+    const head = line.length >= at + 8 ? fromBase64(line, at, at + 8) : null;
+    if (!head || head.length < FRAME_HEADER) return null;
+    const flags = head[0];
+    if (!(flags & 0x02) && (flags & 0x01)) sawReply = true;
+    return { flags, at };
+  }
+
+  function frameLength(bytes, pos) {
+    return bytes[pos + 1] * 0x1000000 + (bytes[pos + 2] << 16) + (bytes[pos + 3] << 8) + bytes[pos + 4];
   }
 
   function readFrame(payload) {
@@ -444,6 +516,33 @@
       if (j === needle.byteLength) return i;
     }
     return -1;
+  }
+
+  // Base64 (standard or URL-safe, padding optional) from bytes[start, end) to
+  // bytes, without going through a string. Null on any other character.
+  const B64 = new Int8Array(128).fill(-1);
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, i) => { B64[c.charCodeAt(0)] = i; });
+  B64[0x2D] = 62;  // -
+  B64[0x5F] = 63;  // _
+
+  function fromBase64(bytes, start, end) {
+    const out = new Uint8Array(Math.floor((end - start) * 3 / 4));
+    let acc = 0;
+    let bits = 0;
+    let n = 0;
+    for (let i = start; i < end; i++) {
+      const c = bytes[i];
+      if (c === 0x3D) break;  // =
+      const v = c < 128 ? B64[c] : -1;
+      if (v < 0) return null;
+      acc = ((acc << 6) | v) & 0xFFFFFF;
+      bits += 6;
+      if (bits >= 8) {
+        bits -= 8;
+        out[n++] = (acc >> bits) & 0xFF;
+      }
+    }
+    return out.subarray(0, n);
   }
 
   function hasLabel(bytes, a, b) {
