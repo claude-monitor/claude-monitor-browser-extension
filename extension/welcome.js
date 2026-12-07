@@ -60,8 +60,6 @@ const signStatus = $('signStatus');
 const signBtn    = $('signBtn');
 const signRetry  = $('signRetry');
 
-let signInOpened = false;
-
 function signState({ claudeUsage, authBackoff, lastRefresh }) {
   const reason = lastRefresh?.reason;
   if (reason === 'auth-failed') return 'needed';
@@ -87,20 +85,19 @@ function renderSign(stored) {
   setStatus(signStatus, view.text);
   signBtn.hidden = !view.sign;
   signRetry.hidden = !view.retry;
-  if (state === 'ok') signInOpened = false;
 }
 
 signBtn.addEventListener('click', () => {
-  signInOpened = true;
   chrome.tabs.create({ url: SIGN_IN_URL, active: true });
 });
 
 signRetry.addEventListener('click', () => refresh('manual'));
 
-// Back from the sign-in tab: read now, past the backoff, instead of on the
-// next tick minutes away.
+// Back on this tab with the step still open: read now, past the backoff,
+// instead of on the next tick minutes away. The sign-in may have happened in
+// any tab, not only the one the button above opens.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && signInOpened) refresh('manual');
+  if (document.visibilityState === 'visible' && signStep.dataset.state !== 'done') refresh('manual');
 });
 
 // ── (b) On-page bar ──────────────────────────────────────────────────────────
