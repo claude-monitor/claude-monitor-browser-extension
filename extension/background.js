@@ -632,6 +632,10 @@ async function refreshUsageOnce({ force }) {
     else await markBadgeFreeNoData();  // also replaces the sign-in hint after signing back in
     return { refreshed: false, reason: 'free-plan' };
   } else {
+    // A read that fails right after waking from sleep must still move a window
+    // whose reset has passed to 0% (badgePct), not leave its old figure.
+    const { claudeUsage } = await chrome.storage.local.get('claudeUsage');
+    if (claudeUsage) await updateBadge(claudeUsage);
     await bumpFetchFailures();
   }
   return { refreshed: false, reason: apiResult.reason || 'api-fetch-failed' };
@@ -1697,10 +1701,12 @@ async function updateBadge(data) {
   chrome.action.setBadgeBackgroundColor({ color });
 }
 
-// A reply-sourced window that has reset is at 0% until the next message.
+// A window whose reset has passed is at 0% until the next reading: replies on
+// the Free plan, the next /usage read on paid plans (a PC waking from sleep
+// can take minutes to get one, and showed yesterday's 100% meanwhile).
 function badgePct(data, key) {
   const bucket = data?.[key];
-  if (data?.source === 'stream' && bucket?.resetTime && bucket.resetTime <= Date.now()) return 0;
+  if (bucket?.resetTime && bucket.resetTime <= Date.now()) return 0;
   return bucket?.percentage ?? null;
 }
 
