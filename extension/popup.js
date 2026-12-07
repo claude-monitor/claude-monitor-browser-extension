@@ -509,18 +509,20 @@ function refreshPageBarState() {
   });
 }
 
-// Free-plan readings come from replies and are never refreshed in between: a
-// window whose reset has passed is at 0% until the next message.
-function settleStreamWindows(data) {
-  if (data?.source !== 'stream') return data;
+// A window whose reset has passed is at 0% until the next reading (the next
+// message on the Free plan, the next /usage read on paid plans).
+function settleExpiredWindows(data) {
+  if (!data) return data;
   const settle = (b) => (b?.resetTime && b.resetTime <= Date.now())
-    ? { percentage: 0, resetTime: null, label: 'Not yet used' }
+    ? { ...b, percentage: 0, resetTime: null, label: 'Not yet used' }
     : b;
-  return { ...data, session: settle(data.session), weekly: settle(data.weekly) };
+  const out = { ...data };
+  for (const key of ['session', 'weekly', 'fable', 'opus', 'sonnet', 'design']) out[key] = settle(data[key]);
+  return out;
 }
 
 function render(data) {
-  data = settleStreamWindows(data);
+  data = settleExpiredWindows(data);
   if (!data) {
     // Cleared too: a reading removed on an org or account switch must not
     // come back from a later re-render.

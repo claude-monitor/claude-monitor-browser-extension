@@ -368,12 +368,12 @@
       : `${d.toLocaleDateString(LOCALE, { weekday: 'short' })} ${time}`;
   }
 
-  // Readings taken from a reply (Free plan) are never refreshed in between, so
-  // a window that has already reset means 0% until the next message, not the
-  // old figure.
-  function bucket(b, fromStream) {
+  // A window that has already reset means 0% until the next reading (the next
+  // message on the Free plan, the next /usage read on paid plans), not the old
+  // figure.
+  function bucket(b) {
     if (!b || b.percentage === null || b.percentage === undefined) return null;
-    if (fromStream && b.resetTime && b.resetTime <= Date.now()) return { percentage: 0, resetTime: null };
+    if (b.resetTime && b.resetTime <= Date.now()) return { percentage: 0, resetTime: null };
     return b;
   }
 
@@ -387,7 +387,7 @@
     const names = { fable: msg('fableWeekly'), opus: msg('opusWeekly'), sonnet: msg('sonnetWeekly'), design: 'Claude Design' };
     let best = null;
     for (const [key, label] of Object.entries(names)) {
-      const b = bucket(usage?.[key], false);
+      const b = bucket(usage?.[key]);
       if (!b || b.percentage < warnAt || b.percentage <= (weekly?.percentage ?? -1)) continue;
       if (!best || b.percentage > best.b.percentage) best = { label, b: { ...b, resetTime: b.resetTime ?? weekly?.resetTime ?? null } };
     }
@@ -664,8 +664,8 @@
     if (!root) return;
     const pill = mode === 'pill';
     const fromStream = state.usage?.source === 'stream';
-    const session = bucket(state.usage?.session, fromStream);
-    const weekly  = bucket(state.usage?.weekly, fromStream);
+    const session = bucket(state.usage?.session);
+    const weekly  = bucket(state.usage?.weekly);
     const stale = Boolean(state.authBackoff?.fails > 0) || (state.fetchFailures?.count ?? 0) >= FETCH_FAIL_STALE;
     const free = state.plan?.label === 'Free';
 
