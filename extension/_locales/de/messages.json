@@ -468,7 +468,7 @@
     "message": "Auch für Windows."
   },
   "optWinText": {
-    "message": "UsagePeek zeigt deine Nutzung neben der Uhr, auch bei geschlossenem Browser, und öffnet deine Claude-Code-Projekte wieder, sobald ein Limit zurückgesetzt wird."
+    "message": "UsagePeek zeigt deine Nutzung neben der Uhr, auch bei geschlossenem Browser, und öffnet die Claude-Code-Projekte aus deiner Warteschlange wieder, sobald dein Sitzungslimit zurückgesetzt wird."
   },
   "optTryFree7": {
     "message": "7 Tage kostenlos testen →"

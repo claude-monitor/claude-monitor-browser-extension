@@ -468,7 +468,7 @@
     "message": "也有 Windows 版。"
   },
   "optWinText": {
-    "message": "UsagePeek 会在时钟旁显示你的用量，关闭浏览器也能看到，并在限制重置时立即重新打开你的 Claude Code 项目。"
+    "message": "UsagePeek 会在时钟旁显示你的用量，关闭浏览器也能看到，并在会话限制重置时立即重新打开你加入队列的 Claude Code 项目。"
   },
   "optTryFree7": {
     "message": "免费试用 7 天 →"

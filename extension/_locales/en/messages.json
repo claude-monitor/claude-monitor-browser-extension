@@ -468,7 +468,7 @@
     "message": "Also on Windows."
   },
   "optWinText": {
-    "message": "UsagePeek shows your usage next to the clock with the browser closed, and reopens your Claude Code projects the moment a limit resets."
+    "message": "UsagePeek shows your usage next to the clock with the browser closed, and reopens the Claude Code projects you queue the moment your session limit resets."
   },
   "optTryFree7": {
     "message": "Try it free for 7 days →"

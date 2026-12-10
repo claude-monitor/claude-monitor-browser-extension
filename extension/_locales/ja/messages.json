@@ -468,7 +468,7 @@
     "message": "Windows 版もあります。"
   },
   "optWinText": {
-    "message": "UsagePeek はブラウザを閉じていても時計の横に使用量を表示し、上限がリセットされた瞬間に Claude Code のプロジェクトを再開します。"
+    "message": "UsagePeek はブラウザを閉じていても時計の横に使用量を表示し、セッションの上限がリセットされた瞬間に、キューに入れた Claude Code のプロジェクトを再開します。"
   },
   "optTryFree7": {
     "message": "7日間無料で試す →"
