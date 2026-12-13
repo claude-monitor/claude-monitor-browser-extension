@@ -796,5 +796,35 @@
   },
   "optNotifHintReset": {
     "message": "Gilt für Sitzung, Wochenlimit und Modelllimits. Jede Warnung kommt einmal pro Zeitraum, und noch einmal, wenn eines davon zurückgesetzt wird, nachdem es die Warnschwelle überschritten hat."
+  },
+  "optToolbarIcon": {
+    "message": "Symbol in der Symbolleiste"
+  },
+  "optBadgeShows": {
+    "message": "Die Zahl am Symbol zeigt"
+  },
+  "badgeModeAuto": {
+    "message": "Automatisch"
+  },
+  "badgeModeSession": {
+    "message": "Immer die Sitzung"
+  },
+  "badgeModeWeekly": {
+    "message": "Immer das Wochenlimit"
+  },
+  "badgeModeWorst": {
+    "message": "Sitzung, in der Farbe des volleren"
+  },
+  "badgeModeAlternate": {
+    "message": "Sitzung und Woche im Wechsel"
+  },
+  "optWeeklyFrom": {
+    "message": "Ab hier zum Wochenlimit wechseln"
+  },
+  "optIconRing": {
+    "message": "Wochenlimit als Balken oben am Symbol zeichnen"
+  },
+  "optBadgeHint": {
+    "message": "Automatisch zeigt die Sitzung, bis ein Wochenlimit diesen Wert erreicht und voller ist als die Sitzung; dann zeigt es das Wochenlimit in Rot, als W81. Im Wechsel springt alle 30 Sekunden um. Der Balken hält das Wochenlimit im Blick, egal was die Zahl zeigt."
   }
 }

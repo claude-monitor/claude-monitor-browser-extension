@@ -796,5 +796,35 @@
   },
   "optNotifHintReset": {
     "message": "Vale per la sessione, il limite settimanale e i limiti per modello. Ogni avviso arriva una sola volta per periodo, più una volta quando uno di questi si azzera dopo aver superato la soglia di avviso."
+  },
+  "optToolbarIcon": {
+    "message": "Icona nella barra degli strumenti"
+  },
+  "optBadgeShows": {
+    "message": "Il numero sull'icona mostra"
+  },
+  "badgeModeAuto": {
+    "message": "Automatico"
+  },
+  "badgeModeSession": {
+    "message": "Sempre la sessione"
+  },
+  "badgeModeWeekly": {
+    "message": "Sempre il limite settimanale"
+  },
+  "badgeModeWorst": {
+    "message": "Sessione, col colore del più pieno"
+  },
+  "badgeModeAlternate": {
+    "message": "Sessione e settimanale, a turno"
+  },
+  "optWeeklyFrom": {
+    "message": "Passa al limite settimanale da"
+  },
+  "optIconRing": {
+    "message": "Mostra il limite settimanale come barra in cima all'icona"
+  },
+  "optBadgeHint": {
+    "message": "Automatico mostra la sessione finché un limite settimanale non raggiunge questo valore ed è più pieno della sessione; allora mostra quello settimanale in rosso, come W81. A turno cambia ogni 30 secondi. La barra tiene in vista il limite settimanale, qualunque numero sia mostrato."
   }
 }

@@ -796,5 +796,35 @@
   },
   "optNotifHintReset": {
     "message": "세션, 주간, 모델별 한도에 적용됩니다. 각 알림은 초기화 기간마다 한 번만 표시되며, 경고 기준을 넘은 한도가 초기화될 때 한 번 더 표시됩니다."
+  },
+  "optToolbarIcon": {
+    "message": "툴바 아이콘"
+  },
+  "optBadgeShows": {
+    "message": "아이콘 숫자에 표시할 항목"
+  },
+  "badgeModeAuto": {
+    "message": "자동"
+  },
+  "badgeModeSession": {
+    "message": "항상 세션"
+  },
+  "badgeModeWeekly": {
+    "message": "항상 주간 한도"
+  },
+  "badgeModeWorst": {
+    "message": "세션 (색상은 더 많이 쓴 쪽)"
+  },
+  "badgeModeAlternate": {
+    "message": "세션과 주간 번갈아"
+  },
+  "optWeeklyFrom": {
+    "message": "주간 한도로 전환하는 기준"
+  },
+  "optIconRing": {
+    "message": "주간 한도를 아이콘 위쪽 막대로 표시"
+  },
+  "optBadgeHint": {
+    "message": "자동은 주간 한도가 이 값에 도달하고 세션보다 높아질 때까지 세션을 표시하고, 그 뒤에는 주간 한도를 W81처럼 빨간색으로 표시합니다. 번갈아는 30초마다 바뀝니다. 막대를 켜면 숫자가 무엇을 표시하든 주간 한도를 볼 수 있습니다."
   }
 }

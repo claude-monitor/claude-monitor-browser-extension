@@ -1662,43 +1662,117 @@ function shouldPersist(next) {
 // Last line of the tooltip: the same name the toolbar shows before any data.
 const BADGE_NAME = chrome.runtime.getManifest().action.default_title;
 
-// The badge shows the session, unless a weekly cap has reached the user's
-// warning threshold and is fuller than the session: a green "0%" next to a
-// weekly cap at 95% read as wrong data. That figure takes the badge in red
-// with a W prefix ("W95"), and the tooltip spells out both windows, the one on
-// the badge first. With no session figure at all (verified Ultra accounts have
-// no 5-hour limit) the fullest weekly window stands in for it, W prefix
-// included, in the usual colors.
+// What the toolbar icon shows, set on the options page (`badgeSettings`):
+//   auto      the session, until a weekly cap reaches `weeklyFrom` (the
+//             warning threshold when unset) and is fuller than the session:
+//             a green "0%" next to a weekly cap at 95% read as wrong data.
+//             That figure takes the badge in red with a W prefix ("W95").
+//   session   always the session.
+//   weekly    always the fullest weekly window, W prefix.
+//   worst     the session's figure, in the color of the fuller of the two.
+//   alternate the session and the weekly window taking turns (BADGE_TURN_ALARM).
+// `ring` draws the fullest weekly window as a ring around the icon, so it stays
+// in sight whatever the badge says. With no session figure at all (verified
+// Ultra accounts have no 5-hour limit) every mode shows the weekly window.
+const BADGE_DEFAULTS = { mode: 'auto', weeklyFrom: null, ring: false };
+const BADGE_MODES = ['auto', 'session', 'weekly', 'worst', 'alternate'];
+const BADGE_TURN_ALARM = 'badge-turn';
+
+async function getBadgeSettings() {
+  const { badgeSettings } = await chrome.storage.local.get('badgeSettings');
+  const merged = { ...BADGE_DEFAULTS, ...(badgeSettings || {}) };
+  const mode = BADGE_MODES.includes(merged.mode) ? merged.mode : 'auto';
+  const weeklyFrom = merged.weeklyFrom == null ? null : clampThreshold(merged.weeklyFrom, NOTIF_DEFAULTS.warnAt);
+  return { mode, weeklyFrom, ring: Boolean(merged.ring) };
+}
+
+function pctColor(pct) {
+  if (pct < 50) return '#22c55e';   // green
+  if (pct < 80) return '#f59e0b';   // amber
+  return '#ef4444';                 // red
+}
+
+// Alternate mode flips the badge every 30 seconds, the shortest alarm period
+// Chrome allows; the other modes don't keep the worker waking up.
+async function syncBadgeTurnAlarm(mode) {
+  const existing = await chrome.alarms.get(BADGE_TURN_ALARM);
+  if (mode === 'alternate' && !existing) chrome.alarms.create(BADGE_TURN_ALARM, { periodInMinutes: 0.5 });
+  else if (mode !== 'alternate' && existing) chrome.alarms.clear(BADGE_TURN_ALARM);
+}
+
 async function updateBadge(data) {
   const pct = badgePct(data, 'session');
   const weekly = fullestWeekly(data);
   const { warnAt } = await getNotifSettings();
-  const { forecast } = await chrome.storage.local.get('forecast');
+  const { mode, weeklyFrom, ring } = await getBadgeSettings();
+  const { forecast, badgeTurn } = await chrome.storage.local.get(['forecast', 'badgeTurn']);
   const pace = shownForecast(forecast, pct === null ? 'weekly' : 'session', data);
-  const weeklyLeads = Boolean(weekly && weekly.pct >= warnAt && weekly.pct > (pct ?? -1));
-  chrome.action.setTitle({ title: badgeTitle(data, pct, weekly, pace, weeklyLeads, weeklyPaceLine(weekly)) });
 
-  if (weeklyLeads) {
-    chrome.action.setBadgeText({ text: `W${Math.round(weekly.pct)}` });
-    chrome.action.setBadgeBackgroundColor({ color: '#ef4444' });
-    return;
-  }
+  let showWeekly = pct === null || mode === 'weekly'
+    || (mode === 'alternate' && badgeTurn === 'weekly');
+  // Auto's red W: the only case that moves the weekly line first in the tooltip.
+  const weeklyLeads = mode === 'auto' && Boolean(weekly && weekly.pct >= (weeklyFrom ?? warnAt) && weekly.pct > (pct ?? -1));
+  if (weeklyLeads) showWeekly = true;
+  if (!weekly) showWeekly = false;
+  chrome.action.setTitle({ title: badgeTitle(data, pct, weekly, pace, weeklyLeads || (mode === 'weekly' && showWeekly), weeklyPaceLine(weekly)) });
+  drawIconRing(ring ? weekly : null);
+  syncBadgeTurnAlarm(mode);
 
-  const shown = pct ?? weekly?.pct ?? null;
-  if (shown === null) {
+  const shown = showWeekly ? weekly.pct : pct;
+  if (shown === null || shown === undefined) {
     chrome.action.setBadgeText({ text: '?' });
     chrome.action.setBadgeBackgroundColor({ color: '#555555' });
     return;
   }
 
-  chrome.action.setBadgeText({ text: pct === null ? `W${Math.round(shown)}` : `${Math.round(shown)}%` });
+  chrome.action.setBadgeText({ text: showWeekly ? `W${Math.round(shown)}` : `${Math.round(shown)}%` });
+  let colorPct = shown;
+  if (weeklyLeads) colorPct = 100;
+  else if (mode === 'worst' && !showWeekly) colorPct = Math.max(shown, weekly?.pct ?? 0);
+  chrome.action.setBadgeBackgroundColor({ color: pctColor(colorPct) });
+}
 
-  let color;
-  if (shown < 50)       color = '#22c55e';   // green
-  else if (shown < 80)  color = '#f59e0b';   // yellow/amber
-  else                  color = '#ef4444';   // red
+// The weekly bar: a full-width strip across the top of the icon, filled left to
+// right in the badge's colors, with the logo shrunk under it. The badge covers
+// the bottom half of the icon, so the top is the only part that stays visible
+// (a ring around the edge read as a thin line there).
+// Drawn only when the rounded figure or the setting changes.
+const ICON_SIZES = [16, 32];
+let iconBitmaps = null;
+let lastRingKey;
 
-  chrome.action.setBadgeBackgroundColor({ color });
+async function drawIconRing(weekly) {
+  const key = weekly ? Math.round(weekly.pct) : null;
+  if (key === lastRingKey) return;
+  lastRingKey = key;
+  try {
+    if (key === null) {
+      await chrome.action.setIcon({ path: chrome.runtime.getManifest().action.default_icon });
+      return;
+    }
+    iconBitmaps ??= await Promise.all(ICON_SIZES.map(async (size) => {
+      const blob = await (await fetch(chrome.runtime.getURL(`icons/icon${size}.png`))).blob();
+      return createImageBitmap(blob);
+    }));
+    const imageData = {};
+    ICON_SIZES.forEach((size, i) => {
+      const canvas = new OffscreenCanvas(size, size);
+      const ctx = canvas.getContext('2d');
+      const bar = Math.round(size / 4);
+      const logo = size - bar - 1;
+      ctx.drawImage(iconBitmaps[i], (size - logo) / 2, bar + 1, logo, logo);
+      ctx.fillStyle = 'rgba(128, 128, 128, 0.55)';
+      ctx.fillRect(0, 0, size, bar);
+      if (key > 0) {
+        ctx.fillStyle = pctColor(key);
+        ctx.fillRect(0, 0, Math.max(1, Math.round(size * Math.min(key, 100) / 100)), bar);
+      }
+      imageData[size] = ctx.getImageData(0, 0, size, size);
+    });
+    await chrome.action.setIcon({ imageData });
+  } catch {
+    lastRingKey = undefined;   // try again on the next reading
+  }
 }
 
 // A window whose reset has passed is at 0% until the next reading: replies on
@@ -1816,8 +1890,24 @@ async function refreshFreeHint() {
 // ── Restore badge on startup from cached data ────────────────────────────
 
 // Awaited so the stale marks land on top of the redrawn badge, not under it.
-chrome.storage.local.get(['claudeUsage', 'authBackoff', 'fetchFailures'], async ({ claudeUsage, authBackoff, fetchFailures }) => {
+// Also run when the badge settings change and on each alternate-mode turn.
+async function redrawBadge() {
+  const { claudeUsage, authBackoff, fetchFailures } = await chrome.storage.local.get(['claudeUsage', 'authBackoff', 'fetchFailures']);
   if (claudeUsage) await updateBadge(claudeUsage);
+  else syncBadgeTurnAlarm((await getBadgeSettings()).mode);
   if (authBackoff && authBackoff.fails > 0) markBadgeSignedOut();
   if ((fetchFailures?.count ?? 0) >= FETCH_FAIL_STALE) markBadgeStale();
+}
+
+redrawBadge();
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && (changes.badgeSettings || changes.notifSettings)) redrawBadge();
+});
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== BADGE_TURN_ALARM) return;
+  const { badgeTurn } = await chrome.storage.local.get('badgeTurn');
+  await chrome.storage.local.set({ badgeTurn: badgeTurn === 'weekly' ? 'session' : 'weekly' });
+  redrawBadge();
 });
