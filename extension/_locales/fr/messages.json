@@ -796,5 +796,35 @@
   },
   "optNotifHintReset": {
     "message": "S'applique à la session, à la limite hebdo et aux plafonds par modèle. Chaque alerte n'est envoyée qu'une fois par période, plus une fois quand l'un d'eux se réinitialise après avoir dépassé le seuil d'avertissement."
+  },
+  "optToolbarIcon": {
+    "message": "Icône de la barre d'outils"
+  },
+  "optBadgeShows": {
+    "message": "Le chiffre sur l'icône affiche"
+  },
+  "badgeModeAuto": {
+    "message": "Automatique"
+  },
+  "badgeModeSession": {
+    "message": "Toujours la session"
+  },
+  "badgeModeWeekly": {
+    "message": "Toujours la limite hebdo"
+  },
+  "badgeModeWorst": {
+    "message": "Session, couleur du plus rempli"
+  },
+  "badgeModeAlternate": {
+    "message": "Session et hebdo en alternance"
+  },
+  "optWeeklyFrom": {
+    "message": "Passer à la limite hebdo à partir de"
+  },
+  "optIconRing": {
+    "message": "Afficher la limite hebdo en barre en haut de l'icône"
+  },
+  "optBadgeHint": {
+    "message": "Automatique affiche la session jusqu'à ce qu'une limite hebdo atteigne ce chiffre et soit plus remplie que la session ; elle s'affiche alors en rouge, sous la forme W81. L'alternance change toutes les 30 secondes. La barre garde la limite hebdo en vue, quel que soit le chiffre affiché."
   }
 }

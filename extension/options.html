@@ -113,6 +113,29 @@
     <span id="status" role="status"></span>
   </div>
 
+  <h1 style="margin-top: 22px;" data-i18n="optToolbarIcon">Toolbar icon</h1>
+  <div class="section">
+    <div class="row">
+      <label for="badgeMode" data-i18n="optBadgeShows">The number on the icon shows</label>
+      <select id="badgeMode">
+        <option value="auto" data-i18n="badgeModeAuto">Automatic</option>
+        <option value="session" data-i18n="badgeModeSession">Always the session</option>
+        <option value="weekly" data-i18n="badgeModeWeekly">Always the weekly limit</option>
+        <option value="worst" data-i18n="badgeModeWorst">Session, colored by the fuller one</option>
+        <option value="alternate" data-i18n="badgeModeAlternate">Session and weekly, taking turns</option>
+      </select>
+    </div>
+    <div class="row" id="weeklyFromRow">
+      <label for="weeklyFrom" data-i18n="optWeeklyFrom">Switch to the weekly limit from</label>
+      <span><input type="number" id="weeklyFrom" min="1" max="100" step="1" /> %</span>
+    </div>
+    <div class="row">
+      <label for="iconRing" data-i18n="optIconRing">Draw the weekly limit as a bar on top of the icon</label>
+      <input type="checkbox" id="iconRing" />
+    </div>
+  </div>
+  <p class="hint" data-i18n="optBadgeHint">Automatic shows the session until a weekly limit reaches this figure and is fuller than the session; then it shows the weekly one in red, as W81. Taking turns switches every 30 seconds. The bar keeps the weekly limit in sight whatever the number shows.</p>
+
   <h1 style="margin-top: 22px;" data-i18n="optOnClaude">On claude.ai</h1>
   <div class="section">
     <div class="row">

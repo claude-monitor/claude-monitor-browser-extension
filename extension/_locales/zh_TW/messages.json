@@ -796,5 +796,35 @@
   },
   "optNotifHintReset": {
     "message": "適用於工作階段、每週和各模型的限制。每個重設週期內，每種提醒只會傳送一次；其中任何一項在超過警告門檻後重設時，會再傳送一次。"
+  },
+  "optToolbarIcon": {
+    "message": "工具列圖示"
+  },
+  "optBadgeShows": {
+    "message": "圖示上的數字顯示"
+  },
+  "badgeModeAuto": {
+    "message": "自動"
+  },
+  "badgeModeSession": {
+    "message": "一律顯示工作階段"
+  },
+  "badgeModeWeekly": {
+    "message": "一律顯示每週限制"
+  },
+  "badgeModeWorst": {
+    "message": "工作階段，顏色依較滿的一項"
+  },
+  "badgeModeAlternate": {
+    "message": "工作階段與每週輪流顯示"
+  },
+  "optWeeklyFrom": {
+    "message": "切換為每週限制的門檻"
+  },
+  "optIconRing": {
+    "message": "在圖示上方以長條顯示每週限制"
+  },
+  "optBadgeHint": {
+    "message": "「自動」會顯示工作階段，直到某項每週限制達到這個數值且高於工作階段，之後以紅色顯示每週限制，例如 W81。「輪流顯示」每 30 秒切換一次。開啟長條後，不論數字顯示什麼，都能看到每週限制。"
   }
 }

@@ -91,7 +91,7 @@ async function save(e) {
   if (fromToggle) storedEnabled = enabledEl.checked;
   chrome.storage.local.set(
     { notifSettings: { enabled: storedEnabled, warnAt, critAt } },
-    () => flashStatus(msg('stSaved')),
+    () => { flashStatus(msg('stSaved')); renderBadgeSettings(); },
   );
 }
 
@@ -107,6 +107,48 @@ testBtn.addEventListener('click', async () => {
     message: `${msg('resetsIn', msg('durHM', 1, 23))} ${msg('testSuffix')}`,
   });
 });
+
+// ─── Toolbar icon ────────────────────────────────────────────────────────────
+// Stored under `badgeSettings`; the background worker redraws the badge as soon
+// as it changes. An unset `weeklyFrom` follows the warning threshold, as the
+// badge did before it had a setting of its own.
+
+const badgeModeEl  = document.getElementById('badgeMode');
+const weeklyFromEl = document.getElementById('weeklyFrom');
+const weeklyFromRow = document.getElementById('weeklyFromRow');
+const iconRingEl   = document.getElementById('iconRing');
+
+function renderBadgeSettings() {
+  chrome.storage.local.get(['badgeSettings', 'notifSettings'], ({ badgeSettings, notifSettings }) => {
+    const s = badgeSettings || {};
+    badgeModeEl.value = ['auto', 'session', 'weekly', 'worst', 'alternate'].includes(s.mode) ? s.mode : 'auto';
+    weeklyFromEl.value = s.weeklyFrom != null
+      ? clampThreshold(s.weeklyFrom, DEFAULTS.warnAt)
+      : clampThreshold(notifSettings?.warnAt, DEFAULTS.warnAt);
+    iconRingEl.checked = Boolean(s.ring);
+    weeklyFromRow.style.display = badgeModeEl.value === 'auto' ? '' : 'none';
+  });
+}
+
+renderBadgeSettings();
+
+function saveBadgeSettings(e) {
+  chrome.storage.local.get('badgeSettings', ({ badgeSettings }) => {
+    const next = {
+      mode: badgeModeEl.value,
+      weeklyFrom: badgeSettings?.weeklyFrom ?? null,
+      ring: iconRingEl.checked,
+    };
+    if (e?.target === weeklyFromEl) {
+      next.weeklyFrom = clampThreshold(weeklyFromEl.value, DEFAULTS.warnAt);
+      weeklyFromEl.value = next.weeklyFrom;
+    }
+    weeklyFromRow.style.display = next.mode === 'auto' ? '' : 'none';
+    chrome.storage.local.set({ badgeSettings: next }, () => flashStatus(msg('stSaved')));
+  });
+}
+
+[badgeModeEl, weeklyFromEl, iconRingEl].forEach(el => el.addEventListener('change', saveBadgeSettings));
 
 // ─── On-page bar ─────────────────────────────────────────────────────────────
 // Both permissions are optional and requested here, from the click. Turning the

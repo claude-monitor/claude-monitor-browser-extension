@@ -796,5 +796,35 @@
   },
   "optNotifHintReset": {
     "message": "适用于会话、每周和各模型的限制。每个重置周期内，每种提醒只发送一次；其中任何一项在超过警告阈值后重置时，会再发送一次。"
+  },
+  "optToolbarIcon": {
+    "message": "工具栏图标"
+  },
+  "optBadgeShows": {
+    "message": "图标上的数字显示"
+  },
+  "badgeModeAuto": {
+    "message": "自动"
+  },
+  "badgeModeSession": {
+    "message": "始终显示会话"
+  },
+  "badgeModeWeekly": {
+    "message": "始终显示每周限制"
+  },
+  "badgeModeWorst": {
+    "message": "会话，颜色按较满的一项"
+  },
+  "badgeModeAlternate": {
+    "message": "会话与每周轮流显示"
+  },
+  "optWeeklyFrom": {
+    "message": "切换为每周限制的阈值"
+  },
+  "optIconRing": {
+    "message": "在图标上方以横条显示每周限制"
+  },
+  "optBadgeHint": {
+    "message": "“自动”会显示会话，直到某项每周限制达到这个数值且高于会话，之后以红色显示每周限制，例如 W81。“轮流显示”每 30 秒切换一次。开启横条后，无论数字显示什么，都能看到每周限制。"
   }
 }

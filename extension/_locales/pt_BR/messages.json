@@ -796,5 +796,35 @@
   },
   "optNotifHintReset": {
     "message": "Vale para a sessão, o limite semanal e os limites por modelo. Cada alerta dispara uma vez por período, e mais uma vez quando qualquer um deles reinicia depois de passar do limite de aviso."
+  },
+  "optToolbarIcon": {
+    "message": "Ícone da barra de ferramentas"
+  },
+  "optBadgeShows": {
+    "message": "O número no ícone mostra"
+  },
+  "badgeModeAuto": {
+    "message": "Automático"
+  },
+  "badgeModeSession": {
+    "message": "Sempre a sessão"
+  },
+  "badgeModeWeekly": {
+    "message": "Sempre o limite semanal"
+  },
+  "badgeModeWorst": {
+    "message": "Sessão, com a cor do mais cheio"
+  },
+  "badgeModeAlternate": {
+    "message": "Sessão e semanal, alternando"
+  },
+  "optWeeklyFrom": {
+    "message": "Mudar para o limite semanal a partir de"
+  },
+  "optIconRing": {
+    "message": "Desenhar o limite semanal como uma barra no topo do ícone"
+  },
+  "optBadgeHint": {
+    "message": "Automático mostra a sessão até que um limite semanal chegue a esse valor e esteja mais cheio que a sessão; aí mostra o semanal em vermelho, como W81. Alternando troca a cada 30 segundos. A barra deixa o limite semanal à vista, seja qual for o número."
   }
 }

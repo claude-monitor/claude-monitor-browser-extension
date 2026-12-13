@@ -796,5 +796,35 @@
   },
   "optNotifHintReset": {
     "message": "Applies to the session, weekly and per-model caps. Each alert fires once per reset window, and once more when one of them resets after crossing the warning threshold."
+  },
+  "optToolbarIcon": {
+    "message": "Toolbar icon"
+  },
+  "optBadgeShows": {
+    "message": "The number on the icon shows"
+  },
+  "badgeModeAuto": {
+    "message": "Automatic"
+  },
+  "badgeModeSession": {
+    "message": "Always the session"
+  },
+  "badgeModeWeekly": {
+    "message": "Always the weekly limit"
+  },
+  "badgeModeWorst": {
+    "message": "Session, colored by the fuller one"
+  },
+  "badgeModeAlternate": {
+    "message": "Session and weekly, taking turns"
+  },
+  "optWeeklyFrom": {
+    "message": "Switch to the weekly limit from"
+  },
+  "optIconRing": {
+    "message": "Draw the weekly limit as a bar on top of the icon"
+  },
+  "optBadgeHint": {
+    "message": "Automatic shows the session until a weekly limit reaches this figure and is fuller than the session; then it shows the weekly one in red, as W81. Taking turns switches every 30 seconds. The bar keeps the weekly limit in sight whatever the number shows."
   }
 }
