@@ -161,6 +161,7 @@ Write-ups and videos by others about Claude's usage limits and this extension:
 
 - [How I Keep Track of My Claude Usage Limits](https://www.gotsheet.xyz/p/how-i-keep-track-of-my-claude-usage-limits), by Eamonn Cottrell: a write-up on using the extension day to day.
 - [How to Track Claude Usage Limits in Chrome (Free Extension)](https://www.youtube.com/watch?v=kQiyrSNLwtg), by Eamonn Cottrell: a short video walkthrough of the extension.
+- [Claude Usage Limits Explained: The 5-Hour Session, the Weekly Cap, and What Counts](https://chudi.dev/blog/claude-usage-limits), by Chudi Nnorukam: when the limits reset, what counts toward them, and measured numbers from a day of 3,563 Claude Code turns.
 
 ## Contributing
 
