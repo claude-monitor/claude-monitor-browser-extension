@@ -181,6 +181,9 @@
   "freeTextOn": {
     "message": "La barra su claude.ai è attiva. Invia un messaggio lì e i tuoi limiti compariranno qui."
   },
+  "freeTextMissed": {
+    "message": "Impossibile leggere i tuoi limiti nell'ultima risposta. Ricarica claude.ai e invia un altro messaggio. Se continua a succedere, trovi aiuto nel link qui sotto."
+  },
   "turnOn": {
     "message": "Attiva"
   },
@@ -565,6 +568,9 @@
   "barFreeWaiting": {
     "message": "I limiti del piano Free compaiono dopo il tuo prossimo messaggio"
   },
+  "barFreeMissed": {
+    "message": "Impossibile leggere i tuoi limiti nell'ultima risposta. Ricarica claude.ai e invia un altro messaggio."
+  },
   "barNotLoaded": {
     "message": "Utilizzo non ancora caricato"
   },
@@ -710,6 +716,9 @@
   },
   "wcBarOn": {
     "message": "Attiva. I tuoi limiti compaiono sopra la casella di chat su claude.ai."
+  },
+  "wcBarOnFree": {
+    "message": "Attiva. Invia un messaggio su claude.ai e i tuoi primi numeri compaiono sopra la casella di chat."
   },
   "wcBarDenied": {
     "message": "Non attivata. Puoi farlo più tardi dalle Impostazioni."

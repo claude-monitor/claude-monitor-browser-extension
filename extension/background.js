@@ -55,6 +55,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   syncPageScripts();
   if (details?.reason === 'install') openWelcome();
   if (details?.reason === 'update') {
+    chrome.storage.local.remove('streamMiss');  // this version may read what the last one couldn't
     revokeUnusedScripting();
     // One notice per update: the release that arms What's new leaves the
     // Windows promo for a later one.
@@ -175,7 +176,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     syncPageScripts();
     refreshFreeHint();
   }
-  if (changes.pageBar || changes.barHealth || changes.claudePlan) updateUninstallUrl();
+  if (changes.pageBar || changes.barHealth || changes.claudePlan || changes.firstReadingAt) updateUninstallUrl();
 });
 // Every worker start reconciles too, so a registration that went missing
 // (a failed call, a worker that missed the events) heals by the next poll
@@ -212,9 +213,31 @@ const STREAM_MAX_RESET_AHEAD_MS = 8 * 24 * 60 * 60 * 1000;
 // message log below dedupes on a read-modify-write.
 let streamQueue = Promise.resolve();
 function queueStreamLimits(limits, meta) {
-  const run = streamQueue.then(() => applyStreamLimits(limits, meta));
+  return queueStream(() => applyStreamLimits(limits, meta));
+}
+function queueStream(task) {
+  const run = streamQueue.then(task);
   streamQueue = run.catch(() => {});
   return run;
+}
+
+// A reply ended without the limits page/stream.js looks for. Only the Free
+// plan depends on them; the bar, the popup and the badge's tooltip say so
+// instead of "after your next message". The next reading clears it.
+async function noteStreamMiss(rawOrgId) {
+  const { claudePlan, claudeOrgId, pageBar, streamMiss } = await chrome.storage.local.get(['claudePlan', 'claudeOrgId', 'pageBar', 'streamMiss']);
+  if (!(pageBar?.enabled && await pageBarGranted())) return;
+  if (claudePlan?.label !== 'Free' || isOtherOrg(streamOrgId(rawOrgId), claudeOrgId)) return;
+  await chrome.storage.local.set({ streamMiss: { count: (streamMiss?.count ?? 0) + 1, at: Date.now() } });
+  await refreshFreeHint();
+}
+
+function streamOrgId(raw) {
+  return typeof raw === 'string' && UUID_RE.test(raw) ? raw.toLowerCase() : null;
+}
+
+function isOtherOrg(orgId, current) {
+  return Boolean(orgId && current && orgId !== String(current).toLowerCase());
 }
 
 // meta = { orgId, eventKey, reply } from the page: the org in the reply's URL
@@ -227,8 +250,7 @@ async function applyStreamLimits(limits, meta = {}) {
   if (!(pageBar?.enabled && await pageBarGranted())) return;
   // A reply in another organization's chat (another tab, another workspace)
   // says nothing about the one shown. Events without an org id can't tell.
-  const orgId = typeof meta?.orgId === 'string' && UUID_RE.test(meta.orgId) ? meta.orgId.toLowerCase() : null;
-  if (orgId && claudeOrgId && orgId !== String(claudeOrgId).toLowerCase()) return;
+  if (isOtherOrg(streamOrgId(meta?.orgId), claudeOrgId)) return;
   const eventKey = typeof meta?.eventKey === 'string' && /^[0-9a-f]{8}$/.test(meta.eventKey) ? meta.eventKey : null;
   const reply = meta?.reply !== false;
   await logStreamMessage(parseStreamWindow(limits?.session), eventKey, reply);
@@ -248,6 +270,7 @@ async function applyStreamLimits(limits, meta = {}) {
     const session = streamWindow(limits?.session, prev?.session ?? null);
     const weekly  = streamWindow(limits?.weekly,  prev?.weekly ?? null);
     if (!session && !weekly) return;
+    await chrome.storage.local.remove('streamMiss');
     const empty = { percentage: null, resetTime: null, label: null };
     // A window left out of this event (a 0.0 utilization is not serialized)
     // keeps its last reading while that window is still running.
@@ -395,8 +418,8 @@ async function updateMsgEstimate(data) {
 // ── Uninstall survey URL ──────────────────────────────────────────────────
 // One-question exit survey. The query carries the version and the browser
 // family so the page can route the answer. In Chrome and Edge the fragment
-// carries five coarse values (plan type, bar on/off, bar anchored, last
-// refresh result, install age bucket): a fragment never reaches the server
+// carries six coarse values (plan type, bar on/off, bar anchored, last refresh
+// result, install age bucket, whether a reading ever came in): a fragment never reaches the server
 // when the page opens, and the page sends it only with an answer and its
 // checkbox ticked. No identifier, org, name or usage figure ever goes in.
 const REFRESH_CODES = {
@@ -416,8 +439,8 @@ async function updateUninstallUrl() {
 }
 
 async function buildUninstallUrl() {
-  const { claudePlan, pageBar, barHealth, lastRefresh, installedAt } = await chrome.storage.local.get(
-    ['claudePlan', 'pageBar', 'barHealth', 'lastRefresh', 'installedAt']);
+  const { claudePlan, pageBar, barHealth, lastRefresh, installedAt, firstReadingAt, claudeUsage } = await chrome.storage.local.get(
+    ['claudePlan', 'pageBar', 'barHealth', 'lastRefresh', 'installedAt', 'firstReadingAt', 'claudeUsage']);
   const version = chrome.runtime.getManifest().version;
   const ua = navigator.userAgent;
   const browser = ua.includes('Firefox') ? 'firefox' : ua.includes('Edg/') ? 'edge' : 'chrome';
@@ -430,7 +453,9 @@ async function buildUninstallUrl() {
   const r = lastRefresh ? (REFRESH_CODES[lastRefresh.reason] || 'fail') : 'none';
   const days = (Date.now() - Number(installedAt)) / (24 * 60 * 60 * 1000);
   const d = !(days >= 1) ? '0' : days < 7 ? '1' : days < 30 ? '7' : '30';
-  return `${base}#p=${p}&bar=${bar}&anc=${anc}&r=${r}&d=${d}`;
+  // claudeUsage covers installs that had a reading before firstReadingAt existed.
+  const u = firstReadingAt || claudeUsage ? '1' : '0';
+  return `${base}#p=${p}&bar=${bar}&anc=${anc}&r=${r}&d=${d}&u=${u}`;
 }
 
 // One-shot flag for the Windows companion promo in the popup. An update reaches
@@ -505,6 +530,12 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg.type === 'STREAM_LIMITS') {
     queueStreamLimits(msg.limits, { orgId: msg.orgId, eventKey: msg.eventKey, reply: msg.reply })
+      .then(() => sendResponse({ ok: true }))
+      .catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+  if (msg.type === 'STREAM_MISS') {
+    queueStream(() => noteStreamMiss(msg.orgId))
       .then(() => sendResponse({ ok: true }))
       .catch(() => sendResponse({ ok: false }));
     return true;
@@ -791,7 +822,7 @@ async function getClaudeOrgId() {
   // state, the estimates and the cached secondary reads tied to it. History is
   // kept but cut: the forecast and the sparklines ignore what came before.
   if (claudeOrgId && orgId && orgId !== claudeOrgId) {
-    await chrome.storage.local.remove(['claudeUsage', 'fetchFailures', 'notifState', 'msgLog', 'msgLeft', 'forecast', 'extrasCache', 'streamVerdict']);
+    await chrome.storage.local.remove(['claudeUsage', 'fetchFailures', 'notifState', 'msgLog', 'msgLeft', 'forecast', 'extrasCache', 'streamVerdict', 'streamMiss']);
     await chrome.storage.local.set({ historyCutAt: Date.now() });
     clearResetAlarms();  // those resets are not this org's
     chrome.action.setBadgeText({ text: '' });
@@ -1552,7 +1583,8 @@ async function persistAndBadge(data) {
   if (!shouldPersist(next)) return false;
 
   next.lastUpdated = Date.now();
-  await chrome.storage.local.set({ claudeUsage: next });
+  const { firstReadingAt } = await chrome.storage.local.get('firstReadingAt');
+  await chrome.storage.local.set({ claudeUsage: next, ...(firstReadingAt ? {} : { firstReadingAt: Date.now() }) });
   // Before the badge, so its tooltip carries the forecast of this same reading.
   try { await updateForecast(next); } catch { /* data is already persisted */ }
   await updateBadge(next);
@@ -1872,14 +1904,14 @@ function markBadgeSignedOut() {
 // reply reader is the only source. A gray "?" and a tooltip that says so,
 // instead of an empty badge.
 async function markBadgeFreeNoData() {
-  const { pageBar } = await chrome.storage.local.get('pageBar');
+  const { pageBar, streamMiss } = await chrome.storage.local.get(['pageBar', 'streamMiss']);
   const barOn = Boolean(pageBar?.enabled) && await pageBarGranted();
   chrome.action.setBadgeText({ text: '?' });
   chrome.action.setBadgeBackgroundColor({ color: '#555555' });
-  chrome.action.setTitle({ title: `${msg(barOn ? 'barFreeWaiting' : 'tipFreeBarOff')}\n${BADGE_NAME}` });
+  chrome.action.setTitle({ title: `${msg(!barOn ? 'tipFreeBarOff' : streamMiss ? 'barFreeMissed' : 'barFreeWaiting')}\n${BADGE_NAME}` });
 }
 
-// The bar toggled while that hint is up: swap the hint without waiting a poll.
+// The bar toggled, or a reply came without limits, while that hint is up: swap the hint without waiting a poll.
 async function refreshFreeHint() {
   try {
     const { claudeUsage, claudePlan, authBackoff } = await chrome.storage.local.get(['claudeUsage', 'claudePlan', 'authBackoff']);

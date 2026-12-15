@@ -181,6 +181,9 @@
   "freeTextOn": {
     "message": "claude.ai 上的用量条已打开。在那里发送一条消息，你的限制就会显示在这里。"
   },
+  "freeTextMissed": {
+    "message": "无法从上一条回复中读取你的限制。请重新加载 claude.ai，然后再发送一条消息。如果反复出现，请查看下方链接中的帮助。"
+  },
   "turnOn": {
     "message": "打开"
   },
@@ -565,6 +568,9 @@
   "barFreeWaiting": {
     "message": "发送下一条消息后，就会显示你的 Free 方案限制"
   },
+  "barFreeMissed": {
+    "message": "无法从上一条回复中读取你的限制。请重新加载 claude.ai，然后再发送一条消息。"
+  },
   "barNotLoaded": {
     "message": "尚未加载用量"
   },
@@ -710,6 +716,9 @@
   },
   "wcBarOn": {
     "message": "已打开。你的限制会显示在 claude.ai 的聊天输入框上方。"
+  },
+  "wcBarOnFree": {
+    "message": "已打开。在 claude.ai 发送一条消息，聊天输入框上方就会显示你的第一组数据。"
   },
   "wcBarDenied": {
     "message": "尚未打开。之后可以在设置中打开。"

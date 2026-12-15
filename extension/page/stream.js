@@ -23,6 +23,10 @@
  * JSON error a send refused at the limit gets instead of a stream (no
  * conversation content).
  *
+ * A reply that ends without the limits is reported too, as the bare fact
+ * ("stream-miss"): claude.ai changes its format without notice, and on the Free
+ * plan the bar would otherwise keep promising figures that can't arrive.
+ *
  * Event shapes (not documented APIs):
  *   message_limit.windows = { "5h": {status, resets_at, utilization}, "7d": {...}, ... }
  *     (observed 2026-08) utilization is a 0-1 fraction, resets_at is unix
@@ -62,6 +66,7 @@
       // A reply counts as a message only after a send from this page.
       sentAt = Date.now();
       sawReply = false;
+      resetReplyWatch();
       return pending;
     }
     return pending.then((response) => {
@@ -69,8 +74,12 @@
       // and never waits on us. Only a body we will read is cloned: an unread
       // clone would hold a copy of the whole response.
       try {
-        const scan = scannerFor(kind, response.headers.get('content-type') || '');
+        const type = response.headers.get('content-type') || '';
+        const scan = scannerFor(kind, type);
         if (scan) scan(response.clone()).catch(() => {});
+        // A good answer in a transport this file can't read (2026-12-05 was
+        // one). JSON is left out: errors come that way.
+        else if (response.ok && type && !type.includes('application/json')) postMiss(kind.orgId);
       } catch { /* clone failed: skip */ }
       return response;
     });
@@ -108,8 +117,13 @@
   }
 
   function post(limits, orgId, eventKey, reply) {
-    if (!limits.session && !limits.weekly) return;
+    if (!limits.session && !limits.weekly) return false;
     window.postMessage({ source: 'claude-usage-monitor', type: 'stream-limits', limits, orgId, eventKey, reply }, location.origin);
+    return true;
+  }
+
+  function postMiss(orgId) {
+    window.postMessage({ source: 'claude-usage-monitor', type: 'stream-miss', orgId: orgId || null }, location.origin);
   }
 
   // ── Classic chat: server-sent events ──────────────────────────────────────
@@ -125,13 +139,15 @@
     let carry = null;      // start of a line the previous chunk cut off
     let skipping = false;  // inside a line too long to be the event
     let bytes = 0;
+    let reported = false;
     for (;;) {
+      // A reply the user stops makes this throw, so it never counts as a miss.
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
       let start = 0;
       for (let nl = value.indexOf(0x0A); nl !== -1; nl = value.indexOf(0x0A, start)) {
-        if (!skipping) checkLine(carry ? concat(carry, value.subarray(start, nl)) : value.subarray(start, nl), orgId);
+        if (!skipping && checkLine(carry ? concat(carry, value.subarray(start, nl)) : value.subarray(start, nl), orgId)) reported = true;
         carry = null;
         skipping = false;
         start = nl + 1;
@@ -142,16 +158,18 @@
       }
       if (bytes > MAX_BYTES) { reader.cancel().catch(() => {}); return; }
     }
+    if (!reported) postMiss(orgId);
   }
 
   // Only a `data:` line carrying the event name is decoded; every other line is
-  // dropped as bytes.
+  // dropped as bytes. True when it carried limits.
   function checkLine(line, orgId) {
-    if (!startsWith(line, DATA_PREFIX) || indexOfBytes(line, EVENT_MARK) === -1) return;
+    if (!startsWith(line, DATA_PREFIX) || indexOfBytes(line, EVENT_MARK) === -1) return false;
     try {
       const event = JSON.parse(new TextDecoder().decode(line.subarray(DATA_PREFIX.length)));
-      if (event && event.type === 'message_limit') reportMessageLimit(event.message_limit, orgId);
+      if (event && event.type === 'message_limit') return reportMessageLimit(event.message_limit, orgId);
     } catch { /* malformed record: ignore */ }
+    return false;
   }
 
   function findMessageLimit(node, depth) {
@@ -187,8 +205,8 @@
   // comes from the request path and lets the background drop another org's.
   function reportMessageLimit(messageLimit, orgId) {
     const windows = messageLimit && messageLimit.windows;
-    if (!windows) return;
-    post({ session: toWindow(windows['5h']), weekly: toWindow(windows['7d']) }, orgId || null, null, true);
+    if (!windows) return false;
+    return post({ session: toWindow(windows['5h']), weekly: toWindow(windows['7d']) }, orgId || null, null, true);
   }
 
   // ── Unified interface: StreamTimeline (Connect + protobuf) ─────────────────
@@ -219,6 +237,39 @@
   // get different keys.
   const recentKeys = [];
 
+  // A reply whose limits never came. Opening a chat also brings compressed
+  // frames, but in one burst: only frames that keep coming for a few seconds
+  // are a reply being written. The limits may come late or on another stream,
+  // so the miss waits for a quiet spell.
+  const REPLY_GAP_MS = 2 * 1000;
+  const REPLY_SPAN_MS = 3 * 1000;
+  const MISS_QUIET_MS = 30 * 1000;
+  let runStart = 0;   // first frame of the current run of close frames
+  let lastFrame = 0;
+  let missTimer = null;
+
+  function resetReplyWatch() {
+    clearTimeout(missTimer);
+    missTimer = null;
+    runStart = 0;
+    lastFrame = 0;
+  }
+
+  function noteReplyFrame() {
+    sawReply = true;
+    const now = Date.now();
+    if (!sentAt || now - sentAt > REPLY_WINDOW_MS) return;
+    if (!runStart || now - lastFrame > REPLY_GAP_MS) runStart = now;
+    lastFrame = now;
+    if (missTimer === null && now - runStart < REPLY_SPAN_MS) return;
+    clearTimeout(missTimer);
+    missTimer = setTimeout(() => {
+      resetReplyWatch();
+      sentAt = 0;
+      postMiss(null);
+    }, MISS_QUIET_MS);
+  }
+
   async function scanTimeline(body) {
     if (!body) return;
     const reader = body.getReader();
@@ -245,7 +296,7 @@
           if (length > MAX_FRAME) { reader.cancel().catch(() => {}); return; }
           if (flags & 0x02) { skip = length; continue; }
           if (flags & 0x01) {
-            sawReply = true;
+            noteReplyFrame();
             skip = length;
             continue;
           }
@@ -306,7 +357,7 @@
       const next = pos + FRAME_HEADER + frameLength(frames, pos);
       if (next > frames.length) return;
       if (flags & 0x02) { /* end of stream */ }
-      else if (flags & 0x01) sawReply = true;
+      else if (flags & 0x01) noteReplyFrame();
       else if (flags === 0x00) readFrame(frames.subarray(pos + FRAME_HEADER, next));
       pos = next;
     }
@@ -320,7 +371,7 @@
     const head = line.length >= at + 8 ? fromBase64(line, at, at + 8) : null;
     if (!head || head.length < FRAME_HEADER) return null;
     const flags = head[0];
-    if (!(flags & 0x02) && (flags & 0x01)) sawReply = true;
+    if (!(flags & 0x02) && (flags & 0x01)) noteReplyFrame();
     return { flags, at };
   }
 
@@ -335,6 +386,7 @@
     findWindows(payload, 0, payload.length, 0, found);
     const rated = (w) => Boolean(w && w.utilization !== null);
     if (!rated(found.session) && !rated(found.weekly)) return;
+    resetReplyWatch();
     const limits = { session: toLimit(found.session), weekly: toLimit(found.weekly) };
     const eventKey = fnv1a(payload);
     if (recentKeys.includes(eventKey)) { sawReply = false; return; }

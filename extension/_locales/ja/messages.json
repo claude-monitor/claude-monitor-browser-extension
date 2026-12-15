@@ -181,6 +181,9 @@
   "freeTextOn": {
     "message": "claude.ai のバーはオンになっています。そこでメッセージを送ると、ここに上限が表示されます。"
   },
+  "freeTextMissed": {
+    "message": "最後の返信から上限を読み取れませんでした。claude.ai を再読み込みして、もう一度メッセージを送ってください。繰り返し起きる場合は、下のリンクをご覧ください。"
+  },
   "turnOn": {
     "message": "オンにする"
   },
@@ -565,6 +568,9 @@
   "barFreeWaiting": {
     "message": "Free プランの上限は次のメッセージの後に表示されます"
   },
+  "barFreeMissed": {
+    "message": "最後の返信から上限を読み取れませんでした。claude.ai を再読み込みして、もう一度メッセージを送ってください。"
+  },
   "barNotLoaded": {
     "message": "使用量はまだ読み込まれていません"
   },
@@ -710,6 +716,9 @@
   },
   "wcBarOn": {
     "message": "オンです。claude.ai のチャット欄の上に上限が表示されます。"
+  },
+  "wcBarOnFree": {
+    "message": "オンです。claude.ai でメッセージを送ると、チャット欄の上に最初の数値が表示されます。"
   },
   "wcBarDenied": {
     "message": "オンになっていません。あとで設定からオンにできます。"
