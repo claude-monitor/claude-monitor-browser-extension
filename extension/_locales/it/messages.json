@@ -160,6 +160,9 @@
   "winPromoBody": {
     "message": "L'utilizzo accanto all'orologio, a browser chiuso."
   },
+  "ccPromoBody": {
+    "message": "UsagePeek mostra questo limite e quanto consuma Claude Code, accanto all'orologio."
+  },
   "tryFree": {
     "message": "Provala gratis →"
   },

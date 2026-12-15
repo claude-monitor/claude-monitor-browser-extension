@@ -160,6 +160,9 @@
   "winPromoBody": {
     "message": "Usage by the clock, browser closed."
   },
+  "ccPromoBody": {
+    "message": "UsagePeek shows this limit and what Claude Code spends, next to the clock."
+  },
   "tryFree": {
     "message": "Try it free →"
   },

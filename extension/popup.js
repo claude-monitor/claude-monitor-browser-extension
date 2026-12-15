@@ -118,6 +118,9 @@ const subcapNote    = $('subcapNote');
 const winPromo         = $('winPromo');
 const winPromoCta      = $('winPromoCta');
 const winPromoDismiss  = $('winPromoDismiss');
+const ccPromo          = $('ccPromo');
+const ccPromoCta       = $('ccPromoCta');
+const ccPromoDismiss   = $('ccPromoDismiss');
 
 // Alerts nudge
 const alertsNudge        = $('alertsNudge');
@@ -1383,7 +1386,7 @@ const STORED_KEYS = [
   'claudeOrgs', 'claudeOrgId', 'lastRefresh', 'theme', 'layout', 'installedAt',
   'reviewNudgeDismissed', 'reviewNudgeSnoozedUntil', 'reviewMoment', 'reviewOpenDays',
   'usageHistory', 'historyCutAt', 'showSparkline', 'showPaceMarker', 'forecast', 'msgLeft', 'pageBar',
-  'whatsNew', 'pinHintDismissed', 'winPromoDismissed', 'winPromoUpdate',
+  'whatsNew', 'pinHintDismissed', 'winPromoDismissed', 'winPromoUpdate', 'ccPromoShown', 'claudeCodeSeen',
   'waitlistNudgeDismissed', 'notifSettings', 'alertsNudgeDismissed', 'alertsNudgeFirstSeen',
 ];
 
@@ -1470,7 +1473,7 @@ function refreshOnOpen(usage, authBackoff, lastRefresh, refreshInterval) {
 // one ask at a time by construction.
 
 function renderNotices(c) {
-  for (const el of [reviewNudge, whatsNewEl, alertsNudge, pinHint, winPromo, waitlistNudge]) {
+  for (const el of [reviewNudge, whatsNewEl, alertsNudge, pinHint, winPromo, ccPromo, waitlistNudge]) {
     if (el) el.style.display = 'none';
   }
   // An entry this build has nothing to say about is dropped, not kept around.
@@ -1486,6 +1489,7 @@ function renderNotices(c) {
 
   const order = [
     [reviewOpen && freshMoment, () => showReviewNudge(REVIEW_COPY[moment.type])],
+    [ccPromoDue(c, lastData?.session?.percentage), showCcPromo],
     [whatsNewDue(c.whatsNew), () => showWhatsNew(c.whatsNew, c.barOn)],
     [alertsNudgeDue(c.notifSettings, c.notifGranted, c.alertsNudgeDismissed, c.alertsNudgeFirstSeen),
       () => showAlertsNudge(c.notifSettings, c.alertsNudgeFirstSeen)],
@@ -1688,6 +1692,33 @@ function dismissWinPromo() {
   chrome.storage.local.set({ winPromoDismissed: true });
   chrome.storage.local.remove('winPromoUpdate');
   if (winPromo) winPromo.style.display = 'none';
+}
+
+// ── Claude Code at 95% of the session (E3) ────────────────────────────────
+// Once in the life of the install, on Windows, on a paid plan, with a sign
+// that this person uses Claude Code: the bar has run on claude.ai/code, or
+// Claude's own routine budget counts a run today. The local CLI leaves no
+// trace a browser can see, so those two are the whole signal. A "no" to the
+// Windows promo is a no to this one too, and the other way round.
+
+const CC_PROMO_AT = 95;
+
+function ccPromoDue(c, sessionPct) {
+  const claudeCode = Boolean(c.claudeCodeSeen) || Number(c.claudeUsage?.routine?.used) > 0;
+  const paid = Boolean(c.claudePlan) && c.claudePlan.label !== 'Free';
+  return IS_WINDOWS && !c.ccPromoShown && !c.winPromoDismissed && paid && claudeCode &&
+    Number(sessionPct) >= CC_PROMO_AT;
+}
+
+// Marked as shown the moment it shows: once means once, closed or not.
+function showCcPromo() {
+  chrome.storage.local.set({ ccPromoShown: true });
+  ccPromo.style.display = 'block';
+}
+
+function dismissCcPromo() {
+  chrome.storage.local.set({ winPromoDismissed: true });
+  if (ccPromo) ccPromo.style.display = 'none';
 }
 
 // ── Pro waitlist nudge ────────────────────────────────────────────────────
@@ -1934,6 +1965,13 @@ winPromoCta?.addEventListener('click', () => {
 });
 
 winPromoDismiss?.addEventListener('click', dismissWinPromo);
+
+ccPromoCta?.addEventListener('click', () => {
+  dismissCcPromo();
+  chrome.tabs.create({ url: winPromoUrl('ext-e3'), active: true });
+});
+
+ccPromoDismiss?.addEventListener('click', dismissCcPromo);
 
 waitlistJoinBtn?.addEventListener('click', () => {
   dismissWaitlistNudge();

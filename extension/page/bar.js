@@ -122,6 +122,7 @@
   // barHealth as this page last read or wrote it. Read once: two tabs in
   // different modes would otherwise keep overwriting each other's.
   let health = null;
+  let codeSeen = false;
 
   function load() {
     chrome.storage.local.get([...KEYS, ...SETTINGS_KEYS, 'barHealth'], (s) => {
@@ -321,6 +322,9 @@
   // Where the bar ended up, for the uninstall diagnosis (no URLs, no ids).
   function noteHealth(anchored, how) {
     const page = CODE_ROUTE.test(location.pathname) ? 'code' : 'chat';
+    // The popup's Claude Code notice (E3) keys off this. A flag, no URL, kept
+    // on this device like barHealth.
+    if (page === 'code' && !codeSeen) { codeSeen = true; store({ claudeCodeSeen: true }); }
     if (health && health.anchored === anchored && health.mode === how && health.page === page
       && Date.now() - health.at < HEALTH_REFRESH_MS) return;
     health = { anchored, mode: how, page, at: Date.now() };

@@ -90,7 +90,9 @@ By default there are **no content scripts**. They exist only while the optional
 on-page bar is turned on, and then only on `claude.ai`:
 
 - `page/bar.js` draws the usage strip above the chat box from data the
-  extension already stored. It makes no requests.
+  extension already stored. It makes no requests. On `claude.ai/code` it
+  keeps a yes/no flag in local storage (no URL, never sent), which the popup
+  reads for a one-time notice on Windows.
 - `page/stream.js` runs in the page's own world and reads the limits Claude
   attaches to each reply: the `message_limit` event of the chat completion
   stream, or the limit frame of the newer `StreamTimeline` stream (binary
