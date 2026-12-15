@@ -181,6 +181,9 @@
   "freeTextOn": {
     "message": "Die Leiste auf claude.ai ist aktiv. Schick dort eine Nachricht, dann erscheinen deine Limits hier."
   },
+  "freeTextMissed": {
+    "message": "Deine Limits ließen sich aus der letzten Antwort nicht lesen. Lade claude.ai neu und schick noch eine Nachricht. Wenn das öfter passiert, hilft der Link unten."
+  },
   "turnOn": {
     "message": "Aktivieren"
   },
@@ -565,6 +568,9 @@
   "barFreeWaiting": {
     "message": "Deine Free-Limits erscheinen nach deiner nächsten Nachricht"
   },
+  "barFreeMissed": {
+    "message": "Deine Limits ließen sich aus der letzten Antwort nicht lesen. Lade claude.ai neu und schick noch eine Nachricht."
+  },
   "barNotLoaded": {
     "message": "Nutzung noch nicht geladen"
   },
@@ -710,6 +716,9 @@
   },
   "wcBarOn": {
     "message": "Aktiv. Deine Limits erscheinen auf claude.ai über dem Chatfeld."
+  },
+  "wcBarOnFree": {
+    "message": "Aktiv. Schick auf claude.ai eine Nachricht, dann erscheinen deine ersten Zahlen über dem Chatfeld."
   },
   "wcBarDenied": {
     "message": "Nicht aktiviert. Du kannst das später in den Einstellungen nachholen."

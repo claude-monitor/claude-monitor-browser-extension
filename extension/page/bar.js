@@ -99,7 +99,9 @@
     // relay stops now (the background checks again).
     if (!state.enabled) return;
     const data = event.data;
-    if (!data || data.source !== 'claude-usage-monitor' || data.type !== 'stream-limits') return;
+    if (!data || data.source !== 'claude-usage-monitor') return;
+    if (data.type === 'stream-miss') send({ type: 'STREAM_MISS', orgId: data.orgId ?? null });
+    if (data.type !== 'stream-limits') return;
     send({
       type: 'STREAM_LIMITS',
       limits: data.limits,
@@ -114,7 +116,7 @@
   const SETTINGS_KEYS = ['notifSettings'];
   const KEYS = ['claudeUsage', 'claudePlan', 'authBackoff', 'fetchFailures', 'pageBar',
     'forecast', 'msgLeft', 'reviewMoment', 'reviewNudgeDismissed', 'reviewNudgeSnoozedUntil', 'barFirstSeen',
-    'showPaceMarker'];
+    'showPaceMarker', 'streamMiss'];
 
   let loaded = false;
   // barHealth as this page last read or wrote it. Read once: two tabs in
@@ -132,6 +134,7 @@
         enabled: s.pageBar?.enabled !== false,
         forecast: s.forecast || null,
         msgLeft: s.msgLeft || null,
+        streamMiss: s.streamMiss || null,
         reviewMoment: s.reviewMoment || null,
         reviewDismissed: Boolean(s.reviewNudgeDismissed),
         reviewSnoozedUntil: s.reviewNudgeSnoozedUntil,
@@ -608,6 +611,15 @@
     return Boolean(fresh || settled);
   }
 
+  function helpLink() {
+    const help = el('a', 'help', msg('somethingWrong'));
+    help.href = HELP_URL;
+    help.target = '_blank';
+    help.rel = 'noopener noreferrer';
+    help.referrerPolicy = 'no-referrer';
+    return help;
+  }
+
   function reviewLine() {
     const line = el('span', 'review');
     // Empty stars: the link asks for a rating, it doesn't suggest one.
@@ -629,12 +641,7 @@
       store({ reviewNudgeDismissed: true });
       setTimeout(render, 0);
     });
-    const help = el('a', 'help', msg('somethingWrong'));
-    help.href = HELP_URL;
-    help.target = '_blank';
-    help.rel = 'noopener noreferrer';
-    help.referrerPolicy = 'no-referrer';
-    line.append(el('span', 'note', msg('reviewDays')), stars, help, closeButton(msg('notNow'), dismissReview));
+    line.append(el('span', 'note', msg('reviewDays')), stars, helpLink(), closeButton(msg('notNow'), dismissReview));
     return line;
   }
 
@@ -666,8 +673,12 @@
     const fromStream = state.usage?.source === 'stream';
     const session = bucket(state.usage?.session);
     const weekly  = bucket(state.usage?.weekly);
-    const stale = Boolean(state.authBackoff?.fails > 0) || (state.fetchFailures?.count ?? 0) >= FETCH_FAIL_STALE;
     const free = state.plan?.label === 'Free';
+    // Replies that ended without the limits (Free plan, where nothing else
+    // carries them). One can be a fluke, so a reading on screen only counts as
+    // stale from the second in a row.
+    const misses = free ? state.streamMiss?.count ?? 0 : 0;
+    const stale = Boolean(state.authBackoff?.fails > 0) || (state.fetchFailures?.count ?? 0) >= FETCH_FAIL_STALE || misses >= 2;
 
     const bar = el('div', `bar${pill ? ' pill' : ''}${isDark() ? '' : ' light'}${stale ? ' stale' : ''}`);
     if (!pill) bar.style.background = pageBg();
@@ -692,6 +703,8 @@
       if (stale && !pill) bar.append(el('span', 'note', msg('barStale')));
       if (!pill && !stale && reviewDue()) bar.append(reviewLine());
       if (mode) markFirstSeen();
+    } else if (misses) {
+      bar.append(el('span', 'note', msg('barFreeMissed')), helpLink());
     } else {
       bar.append(el('span', 'note', free ? msg('barFreeWaiting') : msg('barNotLoaded')));
     }

@@ -181,6 +181,9 @@
   "freeTextOn": {
     "message": "claude.ai의 바가 켜져 있습니다. 그곳에서 메시지를 보내면 여기에 한도가 표시됩니다."
   },
+  "freeTextMissed": {
+    "message": "마지막 답변에서 한도를 읽지 못했습니다. claude.ai를 새로고침하고 메시지를 다시 보내 보세요. 계속 발생하면 아래 링크에서 도움말을 확인하세요."
+  },
   "turnOn": {
     "message": "켜기"
   },
@@ -565,6 +568,9 @@
   "barFreeWaiting": {
     "message": "Free 플랜 한도는 다음 메시지 후에 표시됩니다"
   },
+  "barFreeMissed": {
+    "message": "마지막 답변에서 한도를 읽지 못했습니다. claude.ai를 새로고침하고 메시지를 다시 보내 보세요."
+  },
   "barNotLoaded": {
     "message": "사용량을 아직 불러오지 않았습니다"
   },
@@ -710,6 +716,9 @@
   },
   "wcBarOn": {
     "message": "켜짐. claude.ai 채팅 입력창 위에 한도가 표시됩니다."
+  },
+  "wcBarOnFree": {
+    "message": "켜짐. claude.ai에서 메시지를 보내면 채팅 입력창 위에 첫 수치가 표시됩니다."
   },
   "wcBarDenied": {
     "message": "켜지지 않았습니다. 나중에 설정에서 켤 수 있습니다."

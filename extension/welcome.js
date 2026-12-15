@@ -107,16 +107,19 @@ const barBtn    = $('barBtn');
 const barStatus = $('barStatus');
 const freeNote  = $('freeNote');
 
+// 'waiting' is on with nothing to show yet: the Free plan before a message.
 function renderBar(state) {
-  setStep(barStep, state === 'on' ? 'done' : 'todo');
-  barBtn.hidden = state === 'on';
-  setStatus(barStatus, state === 'on' ? 'wcBarOn' : state === 'denied' ? 'wcBarDenied' : null);
+  const on = state === 'on' || state === 'waiting';
+  setStep(barStep, on ? 'done' : 'todo');
+  barBtn.hidden = on;
+  setStatus(barStatus, state === 'on' ? 'wcBarOn' : state === 'waiting' ? 'wcBarOnFree' : state === 'denied' ? 'wcBarDenied' : null);
 }
 
 async function renderBarFromStorage() {
-  const { pageBar } = await chrome.storage.local.get('pageBar');
+  const { pageBar, claudePlan, claudeUsage } = await chrome.storage.local.get(['pageBar', 'claudePlan', 'claudeUsage']);
   const on = Boolean(pageBar?.enabled) && await permissionGranted(PAGE_BAR_PERMS);
-  if (on) renderBar('on');
+  const waiting = claudePlan?.label === 'Free' && !claudeUsage;
+  if (on) renderBar(waiting ? 'waiting' : 'on');
   else if (barStep.dataset.state === 'done') renderBar('off');   // turned off since
 }
 
@@ -157,7 +160,7 @@ barBtn.addEventListener('click', () => {
       return;
     }
     chrome.storage.local.set({ pageBar: { enabled: true } }, () => {
-      renderBar('on');
+      renderBarFromStorage();
       openClaudeInBackground();
     });
   });

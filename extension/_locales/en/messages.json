@@ -181,6 +181,9 @@
   "freeTextOn": {
     "message": "The bar on claude.ai is on. Send a message there and your limits show up here."
   },
+  "freeTextMissed": {
+    "message": "Couldn't read your limits from the last reply. Reload claude.ai and send another message. If it keeps happening, the link below has help."
+  },
   "turnOn": {
     "message": "Turn on"
   },
@@ -565,6 +568,9 @@
   "barFreeWaiting": {
     "message": "Your Free plan limits appear after your next message"
   },
+  "barFreeMissed": {
+    "message": "Couldn't read your limits from the last reply. Reload claude.ai and send another message."
+  },
   "barNotLoaded": {
     "message": "Usage not loaded yet"
   },
@@ -710,6 +716,9 @@
   },
   "wcBarOn": {
     "message": "On. Your limits appear above the chat box on claude.ai."
+  },
+  "wcBarOnFree": {
+    "message": "On. Send a message on claude.ai and your first numbers appear above the chat box."
   },
   "wcBarDenied": {
     "message": "Not turned on. You can do it later from Settings."

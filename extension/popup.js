@@ -160,6 +160,7 @@ const emptyBtn   = $('emptyBtn');
 
 const PAGE_BAR_PERMS = { origins: ['https://claude.ai/*'], permissions: ['scripting'] };
 let pageBarOn = false;
+let streamMissed = false;  // the last reply on claude.ai came without limits
 
 // Session
 const sessionCard  = $('sessionCard');
@@ -496,13 +497,14 @@ function showNoData() {
 // Once it is on, all that is missing is a message to read them from.
 function renderFreePlanNotice() {
   if (!freePlanText || !freePlanActionBtn) return;
-  freePlanText.textContent = pageBarOn ? msg('freeTextOn') : msg('freeTextOff');
+  freePlanText.textContent = !pageBarOn ? msg('freeTextOff') : streamMissed ? msg('freeTextMissed') : msg('freeTextOn');
   freePlanActionBtn.textContent = pageBarOn ? msg('openClaude') : msg('turnOn');
 }
 
 function refreshPageBarState() {
-  chrome.storage.local.get('pageBar', ({ pageBar }) => {
+  chrome.storage.local.get(['pageBar', 'streamMiss'], ({ pageBar, streamMiss }) => {
     chrome.permissions.contains(PAGE_BAR_PERMS, (granted) => {
+      streamMissed = Boolean(streamMiss);
       pageBarOn = Boolean(pageBar?.enabled && granted);
       if (noDataEl.style.display !== 'none') renderFreePlanNotice();
     });
@@ -2020,7 +2022,7 @@ chrome.storage.onChanged.addListener((changes) => {
       renderAuthState(authBackoff, fetchFailures, claudeUsage?.lastUpdated);
     });
   }
-  if (changes.pageBar) refreshPageBarState();
+  if (changes.pageBar || changes.streamMiss) refreshPageBarState();
   if (changes.claudePlan) {
     applyPlan(changes.claudePlan.newValue);
     // Also with no data yet: the plan decides which empty state is shown.

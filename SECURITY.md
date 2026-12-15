@@ -348,10 +348,10 @@ matter more than the extension code itself:
 - The extension's only network destination is `claude.ai`.
 - On uninstall, `runtime.setUninstallURL` opens an optional one-question survey
   on claude-monitor.com. The query carries the extension version and browser
-  family. In Chrome and Edge, from 1.21, the `#` fragment carries five coarse
+  family. In Chrome and Edge, from 1.21, the `#` fragment carries a few coarse
   values: plan type (`free`/`paid`/`unk`), bar on or off, whether the bar found
-  the chat box, the result of the last refresh, and an install-age bucket (0,
-  1, 7 or 30 days); the Firefox build adds none. A fragment does not reach the
+  the chat box, the result of the last refresh, an install-age bucket (0, 1, 7
+  or 30 days) and, from 1.26, whether a usage reading ever came in; the Firefox build adds none. A fragment does not reach the
   server when the page opens; the page sends those values only if you tick its
   checkbox when you answer the survey. No identifier, organization name or
   usage figure is ever in the URL.
