@@ -592,7 +592,7 @@
     }
   },
   "tipSignIn": {
-    "message": "Sign in to claude.ai to refresh"
+    "message": "Sign in to claude.ai to see your usage"
   },
   "tipFreeBarOff": {
     "message": "Turn on the bar to see your Free plan limits"
@@ -701,6 +701,14 @@
   },
   "wcSignOk": {
     "message": "Signed in to claude.ai"
+  },
+  "wcSignNow": {
+    "message": "Signed in to claude.ai. $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "wcSignNeeded": {
     "message": "Claude Monitor reads your limits through your claude.ai login. Sign in, then come back to this tab."

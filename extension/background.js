@@ -11,7 +11,10 @@ const POLL_FLOOR = 2;
 const POLL_MAX   = 60;
 
 const ORG_ID_TTL_MS    = 24 * 60 * 60 * 1000; // re-validate cached orgId once a day
-const AUTH_BACKOFF_MAX = 6;                    // cap consecutive auth-failure skips
+// Cap on consecutive auth-failure skips: signed out, one read every 2^3 ticks
+// (40 min at 5-min polls, 1.5 requests an hour against 12 signed in). It was
+// 6, over 5 hours, and a session that expired looked like a frozen number.
+const AUTH_BACKOFF_MAX = 3;
 const FETCH_FAIL_STALE = 2;                    // consecutive non-auth failures before the data counts as stale
 const PLAN_SCHEMA      = 3;                    // bump to re-derive cached plans after a derivation change
 
@@ -692,8 +695,9 @@ async function bumpFetchFailures() {
 async function shouldSkipForAuthBackoff() {
   const { authBackoff } = await chrome.storage.local.get('authBackoff');
   if (!authBackoff) return false;
-  // Skip 2^fails ticks (capped). With 5-min polls and AUTH_BACKOFF_MAX=6 that's up to ~5h.
-  const skipsRemaining = authBackoff.skipsRemaining ?? 0;
+  // Skip 2^fails - 1 ticks (capped). With 5-min polls and AUTH_BACKOFF_MAX=3, a read every 40 min.
+  // Clamped too: a count stored under the old cap (up to 63) would outlast an update.
+  const skipsRemaining = Math.min(authBackoff.skipsRemaining ?? 0, Math.pow(2, AUTH_BACKOFF_MAX) - 1);
   if (skipsRemaining > 0) {
     await chrome.storage.local.set({
       authBackoff: { ...authBackoff, skipsRemaining: skipsRemaining - 1 },
@@ -706,7 +710,7 @@ async function shouldSkipForAuthBackoff() {
 async function bumpAuthBackoff() {
   const { authBackoff } = await chrome.storage.local.get('authBackoff');
   const fails = Math.min((authBackoff?.fails ?? 0) + 1, AUTH_BACKOFF_MAX);
-  const skipsRemaining = Math.pow(2, fails) - 1; // 1, 3, 7, 15, 31, 63
+  const skipsRemaining = Math.pow(2, fails) - 1; // 1, 3, 7
   await chrome.storage.local.set({ authBackoff: { fails, skipsRemaining } });
 }
 
@@ -1894,8 +1898,12 @@ function markBadgeStale() {
   chrome.action.setBadgeBackgroundColor({ color: '#555555' });
 }
 
-// Signed out of claude.ai: the tooltip says what brings the numbers back.
+// Signed out of claude.ai: a gray "!" and a tooltip that says what brings the
+// numbers back. Not the last figure: an expired session left it on the icon
+// for hours, read as live, and a fresh install without a session had no text
+// at all.
 function markBadgeSignedOut() {
+  chrome.action.setBadgeText({ text: '!' });
   markBadgeStale();
   chrome.action.setTitle({ title: `${msg('tipSignIn')}\n${BADGE_NAME}` });
 }

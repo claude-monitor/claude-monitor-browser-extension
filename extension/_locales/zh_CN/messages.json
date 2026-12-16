@@ -592,7 +592,7 @@
     }
   },
   "tipSignIn": {
-    "message": "登录 claude.ai 以刷新"
+    "message": "登录 claude.ai 以查看用量"
   },
   "tipFreeBarOff": {
     "message": "打开用量条即可查看你的 Free 方案限制"
@@ -701,6 +701,14 @@
   },
   "wcSignOk": {
     "message": "已登录 claude.ai"
+  },
+  "wcSignNow": {
+    "message": "已登录 claude.ai。$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "wcSignNeeded": {
     "message": "Claude Monitor 通过你的 claude.ai 登录读取限制。请先登录，再回到此标签页。"

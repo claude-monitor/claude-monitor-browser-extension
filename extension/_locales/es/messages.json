@@ -592,7 +592,7 @@
     }
   },
   "tipSignIn": {
-    "message": "Inicia sesión en claude.ai para actualizar"
+    "message": "Inicia sesión en claude.ai para ver tu uso"
   },
   "tipFreeBarOff": {
     "message": "Activa la barra para ver tus límites del plan Free"
@@ -701,6 +701,14 @@
   },
   "wcSignOk": {
     "message": "Sesión iniciada en claude.ai"
+  },
+  "wcSignNow": {
+    "message": "Sesión iniciada en claude.ai. $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "wcSignNeeded": {
     "message": "Claude Monitor lee tus límites a través de tu sesión de claude.ai. Inicia sesión y vuelve a esta pestaña."

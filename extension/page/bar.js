@@ -158,6 +158,14 @@
     load();
   });
 
+  // Back on a claude.ai tab while the login is failing: the user may have just
+  // signed in again, so read now instead of when the backoff runs out.
+  document.addEventListener('visibilitychange', () => {
+    if (loaded && document.visibilityState === 'visible' && state.enabled && state.authBackoff?.fails > 0) {
+      send({ type: 'REFRESH', source: 'auto' });
+    }
+  });
+
   // ── Mounting ─────────────────────────────────────────────────────────────
   // claude.ai is a single-page app that rebuilds the composer on navigation, so
   // the strip is re-anchored whenever the DOM changes, batched to one check per

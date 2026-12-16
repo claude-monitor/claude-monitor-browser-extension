@@ -78,11 +78,40 @@ const SIGN_VIEW = {
   fail:     { step: 'warn', text: 'emptyFailTitle', retry: true },
 };
 
-function renderSign(stored) {
+// A window whose reset has passed is at 0% until the next reading, as on the icon.
+function windowPct(bucket) {
+  const pct = bucket?.percentage;
+  if (typeof pct !== 'number' || !Number.isFinite(pct)) return null;
+  return bucket.resetTime && bucket.resetTime <= Date.now() ? 0 : Math.round(pct);
+}
+
+// Signed in: the first reading itself, once there is one, instead of a bare
+// "Signed in". A Free account with nothing read yet gets what stands between
+// it and its first figure, as the icon's tooltip says it.
+function signedInLine({ claudeUsage, claudePlan, streamMiss }, barOn) {
+  if (claudeUsage) {
+    const session = windowPct(claudeUsage.session);
+    const weekly = windowPct(claudeUsage.weekly);
+    const parts = [];
+    if (session !== null) parts.push(msg('barTitle', msg('nbSession'), session));
+    if (weekly !== null) parts.push(msg('barTitle', msg('nbWeekly'), weekly));
+    return parts.length ? parts.join(' · ') : null;
+  }
+  if (claudePlan?.label !== 'Free') return null;
+  return !barOn ? msg('tipFreeBarOff') : streamMiss ? msg('barFreeMissed') : msg('barFreeWaiting');
+}
+
+function renderSign(stored, barOn) {
   const state = signState(stored);
   const view = SIGN_VIEW[state];
   setStep(signStep, view.step);
-  setStatus(signStatus, view.text);
+  const line = state === 'ok' ? signedInLine(stored, barOn) : null;
+  if (line) {
+    signStatus.textContent = msg('wcSignNow', line);
+    signStatus.hidden = false;
+  } else {
+    setStatus(signStatus, view.text);
+  }
   signBtn.hidden = !view.sign;
   signRetry.hidden = !view.retry;
 }
@@ -229,11 +258,11 @@ alertsBtn.addEventListener('click', () => {
 
 // ── Live state ───────────────────────────────────────────────────────────────
 
-const WATCHED = ['claudeUsage', 'claudePlan', 'authBackoff', 'lastRefresh', 'pageBar', 'notifSettings'];
+const WATCHED = ['claudeUsage', 'claudePlan', 'authBackoff', 'lastRefresh', 'pageBar', 'notifSettings', 'streamMiss'];
 
 async function renderAll() {
   const stored = await chrome.storage.local.get(WATCHED);
-  renderSign(stored);
+  renderSign(stored, Boolean(stored.pageBar?.enabled) && await permissionGranted(PAGE_BAR_PERMS));
   freeNote.hidden = stored.claudePlan?.label !== 'Free';
   renderBarFromStorage();
   renderAlerts(stored.notifSettings);
