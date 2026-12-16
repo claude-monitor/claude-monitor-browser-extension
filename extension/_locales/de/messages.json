@@ -592,7 +592,7 @@
     }
   },
   "tipSignIn": {
-    "message": "Bei claude.ai anmelden, um zu aktualisieren"
+    "message": "Bei claude.ai anmelden, um deine Nutzung zu sehen"
   },
   "tipFreeBarOff": {
     "message": "Aktiviere die Leiste, um deine Free-Limits zu sehen"
@@ -701,6 +701,14 @@
   },
   "wcSignOk": {
     "message": "Bei claude.ai angemeldet"
+  },
+  "wcSignNow": {
+    "message": "Bei claude.ai angemeldet. $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "wcSignNeeded": {
     "message": "Claude Monitor liest deine Limits über deinen claude.ai-Login. Melde dich an und komm dann zu diesem Tab zurück."

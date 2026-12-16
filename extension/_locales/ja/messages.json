@@ -592,7 +592,7 @@
     }
   },
   "tipSignIn": {
-    "message": "更新するには claude.ai にログインしてください"
+    "message": "使用量を見るには claude.ai にログインしてください"
   },
   "tipFreeBarOff": {
     "message": "Free プランの上限を見るにはバーをオンにしてください"
@@ -701,6 +701,14 @@
   },
   "wcSignOk": {
     "message": "claude.ai にログイン済み"
+  },
+  "wcSignNow": {
+    "message": "claude.ai にログイン済み。$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "wcSignNeeded": {
     "message": "Claude Monitor は claude.ai のログインを使って上限を読み取ります。ログインしてから、このタブに戻ってください。"
