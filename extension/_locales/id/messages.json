@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Claude Monitor: pelacak penggunaan, batas sesi dan mingguan",
+    "message": "Claude Monitor: pelacak limit penggunaan, batas sesi dan mingguan",
     "description": "Extension name on the Chrome Web Store and Edge Add-ons (max 75 characters)."
   },
   "extDescription": {

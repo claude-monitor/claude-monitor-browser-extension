@@ -12,7 +12,7 @@
     "description": "Extension name on Microsoft Edge Add-ons (short, no feature list)."
   },
   "extDescription": {
-    "message": "Claude の利用上限をリアルタイムで確認。セッションと週間の使用率、リセットまでのカウントダウン、80/95% でアラート。Free・Pro・Max・Claude Code 対応。",
+    "message": "Claude の使用量と制限をリアルタイムで確認。セッションと週間の使用率、制限リセットまでのカウントダウン、80/95% でアラート。Free・Pro・Max・Claude Code 対応。",
     "description": "Short description shown in the stores and the browser (max 132 characters)."
   },
   "intervalTitle": {
