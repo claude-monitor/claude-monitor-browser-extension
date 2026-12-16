@@ -12,7 +12,7 @@
     "description": "Extension name on Microsoft Edge Add-ons (short, no feature list)."
   },
   "extDescription": {
-    "message": "实时查看 Claude 使用限制：会话和每周用量百分比、重置倒计时、80/95% 提醒。支持 Free、Pro、Max 和 Claude Code。",
+    "message": "实时查看 Claude 用量和使用限制：会话和每周用量百分比、限制重置倒计时、80/95% 提醒。支持 Free、Pro、Max 和 Claude Code。",
     "description": "Short description shown in the stores and the browser (max 132 characters)."
   },
   "intervalTitle": {
