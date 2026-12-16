@@ -160,6 +160,9 @@
   "winPromoBody": {
     "message": "브라우저를 닫아도 시계 옆에 사용량 표시."
   },
+  "ccPromoBody": {
+    "message": "UsagePeek은 이 한도와 Claude Code 사용량을 시계 옆에 표시합니다."
+  },
   "tryFree": {
     "message": "무료로 사용해 보기 →"
   },

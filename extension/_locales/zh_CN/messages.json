@@ -160,6 +160,9 @@
   "winPromoBody": {
     "message": "关闭浏览器，也能在时钟旁查看用量。"
   },
+  "ccPromoBody": {
+    "message": "UsagePeek 会在时钟旁显示这项限制和 Claude Code 的用量。"
+  },
   "tryFree": {
     "message": "免费试用 →"
   },

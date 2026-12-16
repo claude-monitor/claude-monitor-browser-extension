@@ -160,6 +160,9 @@
   "winPromoBody": {
     "message": "Nutzung neben der Uhr, auch bei geschlossenem Browser."
   },
+  "ccPromoBody": {
+    "message": "UsagePeek zeigt dieses Limit und den Verbrauch von Claude Code neben der Uhr."
+  },
   "tryFree": {
     "message": "Kostenlos testen →"
   },
