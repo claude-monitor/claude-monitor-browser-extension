@@ -417,6 +417,9 @@
   "optSendTest": {
     "message": "Send test notification"
   },
+  "optTestHint": {
+    "message": "Don't see it? Check that Do Not Disturb is off and that your browser's notifications are allowed in your system settings."
+  },
   "optOnClaude": {
     "message": "On claude.ai"
   },

@@ -417,6 +417,9 @@
   "optSendTest": {
     "message": "테스트 알림 보내기"
   },
+  "optTestHint": {
+    "message": "알림이 보이지 않나요? 방해 금지 모드가 꺼져 있고 시스템 설정에서 브라우저 알림이 허용되어 있는지 확인하세요."
+  },
   "optOnClaude": {
     "message": "claude.ai에서"
   },

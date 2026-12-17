@@ -417,6 +417,9 @@
   "optSendTest": {
     "message": "Enviar notificação de teste"
   },
+  "optTestHint": {
+    "message": "Não apareceu? Verifique se o Não perturbe está desativado e se as notificações do navegador estão permitidas nas configurações do sistema."
+  },
   "optOnClaude": {
     "message": "No claude.ai"
   },

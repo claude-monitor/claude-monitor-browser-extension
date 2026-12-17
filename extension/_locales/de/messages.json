@@ -417,6 +417,9 @@
   "optSendTest": {
     "message": "Testbenachrichtigung senden"
   },
+  "optTestHint": {
+    "message": "Nichts zu sehen? Prüfe, ob „Nicht stören“ ausgeschaltet ist und die Benachrichtigungen deines Browsers in den Systemeinstellungen erlaubt sind."
+  },
   "optOnClaude": {
     "message": "Auf claude.ai"
   },
