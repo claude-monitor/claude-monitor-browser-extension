@@ -417,6 +417,9 @@
   "optSendTest": {
     "message": "Enviar notificación de prueba"
   },
+  "optTestHint": {
+    "message": "¿No la ves? Comprueba que No molestar esté desactivado y que las notificaciones de tu navegador estén permitidas en los ajustes del sistema."
+  },
   "optOnClaude": {
     "message": "En claude.ai"
   },

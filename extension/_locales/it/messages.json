@@ -417,6 +417,9 @@
   "optSendTest": {
     "message": "Invia notifica di prova"
   },
+  "optTestHint": {
+    "message": "Non la vedi? Controlla che Non disturbare sia disattivato e che le notifiche del browser siano consentite nelle impostazioni di sistema."
+  },
   "optOnClaude": {
     "message": "Su claude.ai"
   },

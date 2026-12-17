@@ -417,6 +417,9 @@
   "optSendTest": {
     "message": "テスト通知を送信"
   },
+  "optTestHint": {
+    "message": "表示されない場合は、おやすみモード（応答不可）がオフで、システム設定でブラウザの通知が許可されているか確認してください。"
+  },
   "optOnClaude": {
     "message": "claude.ai 上"
   },

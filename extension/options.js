@@ -106,6 +106,8 @@ testBtn.addEventListener('click', async () => {
     title: msg('notifTitle', msg('nbSession'), 82),
     message: `${msg('resetsIn', msg('durHM', 1, 23))} ${msg('testSuffix')}`,
   });
+  // Do Not Disturb holds the banner back with no error to report.
+  document.getElementById('testHint').hidden = false;
 });
 
 // ─── Toolbar icon ────────────────────────────────────────────────────────────

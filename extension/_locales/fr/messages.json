@@ -417,6 +417,9 @@
   "optSendTest": {
     "message": "Envoyer une notification test"
   },
+  "optTestHint": {
+    "message": "Vous ne la voyez pas ? Vérifiez que le mode Ne pas déranger est désactivé et que les notifications de votre navigateur sont autorisées dans les réglages du système."
+  },
   "optOnClaude": {
     "message": "Sur claude.ai"
   },

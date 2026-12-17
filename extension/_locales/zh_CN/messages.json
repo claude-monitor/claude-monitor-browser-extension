@@ -417,6 +417,9 @@
   "optSendTest": {
     "message": "发送测试通知"
   },
+  "optTestHint": {
+    "message": "没有看到通知？请确认勿扰模式已关闭，并在系统设置中允许浏览器发送通知。"
+  },
   "optOnClaude": {
     "message": "在 claude.ai 上"
   },
