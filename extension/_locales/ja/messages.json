@@ -31,7 +31,7 @@
     "message": "すべて解除"
   },
   "fableWeekly": {
-    "message": "Fable 5 週間"
+    "message": "Fable 週間"
   },
   "opusWeekly": {
     "message": "Opus 週間"
@@ -128,10 +128,14 @@
     "message": "週間・全モデル"
   },
   "weeklyIncludes": {
-    "message": "Fable 5、Opus、Sonnet、Haiku を含む"
+    "message": "Fable、Opus、Sonnet、Haiku を含む"
   },
   "subcapNote": {
     "message": "モデル別の上限は週間上限と同時にリセットされます"
+  },
+  "subcapBlockedByWeekly": {
+    "message": "週間上限に達したため使用不可",
+    "description": "Shown on a per-model card (e.g. Fable) when the weekly limit for all models is full: the model is blocked even though its own bar is not."
   },
   "dailyRoutineRuns": {
     "message": "1日のルーティン実行"
@@ -507,7 +511,7 @@
     "message": "Claude 週間上限"
   },
   "nbFable": {
-    "message": "Fable 5 週間上限"
+    "message": "Fable 週間上限"
   },
   "nbOpus": {
     "message": "Opus 週間上限"

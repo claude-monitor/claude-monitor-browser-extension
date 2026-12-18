@@ -31,7 +31,7 @@
     "message": "Desmarcar tudo"
   },
   "fableWeekly": {
-    "message": "Fable 5 semanal"
+    "message": "Fable semanal"
   },
   "opusWeekly": {
     "message": "Opus semanal"
@@ -128,10 +128,14 @@
     "message": "Semanal · todos os modelos"
   },
   "weeklyIncludes": {
-    "message": "Inclui Fable 5, Opus, Sonnet e Haiku"
+    "message": "Inclui Fable, Opus, Sonnet e Haiku"
   },
   "subcapNote": {
     "message": "Os limites por modelo reiniciam junto com o semanal"
+  },
+  "subcapBlockedByWeekly": {
+    "message": "Bloqueado: o limite semanal está cheio",
+    "description": "Shown on a per-model card (e.g. Fable) when the weekly limit for all models is full: the model is blocked even though its own bar is not."
   },
   "dailyRoutineRuns": {
     "message": "Execuções diárias de rotinas"
@@ -507,7 +511,7 @@
     "message": "Limite semanal do Claude"
   },
   "nbFable": {
-    "message": "Limite semanal do Fable 5"
+    "message": "Limite semanal do Fable"
   },
   "nbOpus": {
     "message": "Limite semanal do Opus"
