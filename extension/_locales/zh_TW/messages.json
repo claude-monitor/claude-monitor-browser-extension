@@ -104,7 +104,7 @@
     "message": "設定與歷史記錄"
   },
   "refreshTitle": {
-    "message": "重新整理使用量資料"
+    "message": "重新整理用量資料"
   },
   "signedOutStale": {
     "message": "已登出：資料不是最新的"
@@ -158,7 +158,7 @@
     "message": "也有 Windows 版"
   },
   "winPromoBody": {
-    "message": "即使關閉瀏覽器，也能在時鐘旁查看使用量。"
+    "message": "即使關閉瀏覽器，也能在時鐘旁查看用量。"
   },
   "ccPromoBody": {
     "message": "UsagePeek 會在時鐘旁顯示這項限制和 Claude Code 的用量。"
@@ -173,13 +173,13 @@
     "message": "在新分頁開啟 claude.ai"
   },
   "openUsagePage": {
-    "message": "開啟使用量頁面"
+    "message": "開啟用量頁面"
   },
   "freeTitle": {
     "message": "查看你的 Free 方案限制"
   },
   "freeTextOff": {
-    "message": "Free 方案無法使用 Claude 的使用量頁面，但每則回覆仍會附上你的限制。在 claude.ai 開啟用量列，傳送下一則訊息後，限制就會顯示在這裡。"
+    "message": "Free 方案無法使用 Claude 的用量頁面，但每則回覆仍會附上你的限制。在 claude.ai 開啟用量列，傳送下一則訊息後，限制就會顯示在這裡。"
   },
   "freeTextOn": {
     "message": "claude.ai 上的用量列已開啟。在那裡傳送一則訊息，你的限制就會顯示在這裡。"
@@ -205,13 +205,13 @@
     "message": "開啟 claude.ai"
   },
   "noDataLine1": {
-    "message": "還沒有使用量資料。"
+    "message": "還沒有用量資料。"
   },
   "noDataLine2": {
     "message": "按下方按鈕載入你的資料。"
   },
   "openUsagePageBtn": {
-    "message": "開啟 Claude 使用量頁面"
+    "message": "開啟 Claude 用量頁面"
   },
   "resettingSoon": {
     "message": "即將重設"
@@ -403,7 +403,7 @@
     "message": "通知"
   },
   "optAlertMe": {
-    "message": "使用量超過門檻時提醒我"
+    "message": "用量超過門檻時提醒我"
   },
   "optWarn": {
     "message": "警告門檻"
@@ -427,7 +427,7 @@
     "message": "在聊天輸入框上方顯示用量列"
   },
   "optBarHint": {
-    "message": "預設為關閉。開啟時會新增 scripting 權限（擴充功能讀取使用量時已取得 claude.ai 的存取權）。用量列只會擷取 Claude 附在每則回覆中的用量數字，絕不會儲存或傳送你的訊息。在 Free 方案中，這是唯一會顯示限制的地方。"
+    "message": "預設為關閉。開啟時會新增 scripting 權限（擴充功能讀取用量時已取得 claude.ai 的存取權）。用量列只會擷取 Claude 附在每則回覆中的用量數字，絕不會儲存或傳送你的訊息。在 Free 方案中，這是唯一會顯示限制的地方。"
   },
   "optHistory": {
     "message": "歷史記錄"
@@ -447,7 +447,7 @@
     "message": "已儲存的記錄數"
   },
   "optHistoryHint": {
-    "message": "每次成功更新時，都會在本機記錄使用量、付費支出和預付餘額，大約每 10 分鐘一次。歷史記錄只儲存在這個瀏覽器中。匯出時，缺少的值會留空：表示當時無法取得資料，而不是零。"
+    "message": "每次成功更新時，都會在本機記錄用量、付費支出和預付餘額，大約每 10 分鐘一次。歷史記錄只儲存在這個瀏覽器中。匯出時，缺少的值會留空：表示當時無法取得資料，而不是零。"
   },
   "optExportJson": {
     "message": "匯出 JSON"
@@ -477,7 +477,7 @@
     "message": "也有 Windows 版。"
   },
   "optWinText": {
-    "message": "UsagePeek 會在時鐘旁顯示你的使用量，關閉瀏覽器也看得到，並在工作階段限制重設時立即重新開啟你加入佇列的 Claude Code 專案。"
+    "message": "UsagePeek 會在時鐘旁顯示你的用量，關閉瀏覽器也看得到，並在工作階段限制重設時立即重新開啟你加入佇列的 Claude Code 專案。"
   },
   "optTryFree7": {
     "message": "免費試用 7 天 →"
@@ -578,10 +578,10 @@
     "message": "無法從上一則回覆中讀取你的限制。請重新載入 claude.ai，然後再傳送一則訊息。"
   },
   "barNotLoaded": {
-    "message": "尚未載入使用量"
+    "message": "尚未載入用量"
   },
   "barAria": {
-    "message": "Claude 使用量"
+    "message": "Claude 用量"
   },
   "tipResetsAt": {
     "message": "$P1$：已使用 $P2$%，$P3$ 重設",
@@ -598,7 +598,7 @@
     }
   },
   "tipSignIn": {
-    "message": "登入 claude.ai 以查看使用量"
+    "message": "登入 claude.ai 以查看用量"
   },
   "tipFreeBarOff": {
     "message": "開啟用量列即可查看你的 Free 方案限制"
@@ -750,7 +750,7 @@
     "message": "按一下工具列中的拼圖圖示，再按橘色脈搏圖示旁的齒輪，然後選擇「釘選到工具列」。"
   },
   "wcPinOk": {
-    "message": "已釘選。徽章讓你一眼就能看到工作階段的使用量。"
+    "message": "已釘選。徽章讓你一眼就能看到工作階段的用量。"
   },
   "wcAlertsOk": {
     "message": "提醒已開啟。"
@@ -809,10 +809,10 @@
     "message": "請用你聊天時使用的帳號登入 claude.ai，然後重試。"
   },
   "emptyFailTitle": {
-    "message": "還無法讀取你的使用量"
+    "message": "還無法讀取你的用量"
   },
   "emptyLoading": {
-    "message": "正在從 claude.ai 讀取你的使用量…"
+    "message": "正在從 claude.ai 讀取你的用量…"
   },
   "orgSelectTitle": {
     "message": "目前顯示的 Claude 組織"
