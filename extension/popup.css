@@ -669,6 +669,18 @@ body {
 /* Ahead of an even pace is measured, not estimated: the usage amber. */
 .pace-row.ahead { color: var(--yellow); }
 
+/* A per-model cap can't be used once the weekly limit for all models is full,
+   whatever its own bar says: a warning, so it keeps the usage amber. */
+.subcap-blocked {
+  color: var(--yellow);
+  font-size: 11px;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.subcap-blocked[hidden] { display: none; }
+
 .reset-label {
   color: var(--text-dim);
   font-style: italic;

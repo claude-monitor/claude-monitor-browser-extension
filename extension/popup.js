@@ -601,10 +601,10 @@ function render(data) {
   renderPace(data);
 
   // ── Weekly sub-caps (always selectable from the filter menu) ─────────
-  renderSubCard('fable',  fable,  fableCard,  fablePct,  fableBar,  fableReset, weekly?.resetTime);
-  renderSubCard('sonnet', sonnet, sonnetCard, sonnetPct, sonnetBar, sonnetReset, weekly?.resetTime);
-  renderSubCard('opus',   opus,   opusCard,   opusPct,   opusBar,   opusReset, weekly?.resetTime);
-  renderSubCard('design', design, designCard, designPct, designBar, designReset, weekly?.resetTime);
+  renderSubCard('fable',  fable,  fableCard,  fablePct,  fableBar,  fableReset, weekly?.resetTime, weekly?.percentage ?? null);
+  renderSubCard('sonnet', sonnet, sonnetCard, sonnetPct, sonnetBar, sonnetReset, weekly?.resetTime, weekly?.percentage ?? null);
+  renderSubCard('opus',   opus,   opusCard,   opusPct,   opusBar,   opusReset, weekly?.resetTime, weekly?.percentage ?? null);
+  renderSubCard('design', design, designCard, designPct, designBar, designReset, weekly?.resetTime, weekly?.percentage ?? null);
 
   // Compact sub-caps hide their reset rows; one shared note covers them all.
   if (subcapNote) {
@@ -1119,7 +1119,7 @@ function cardVisible(key, hasData) {
   return pref === true ? true : pref === false ? false : hasData;
 }
 
-function renderSubCard(key, bucket, cardEl, pctEl, barEl, resetEl, weeklyResetTime) {
+function renderSubCard(key, bucket, cardEl, pctEl, barEl, resetEl, weeklyResetTime, weeklyPct) {
   const pct = bucket?.percentage ?? null;
   const hasData = pct !== null;
   if (!subcapOffered(key, hasData) || !cardVisible(key, hasData)) {
@@ -1142,8 +1142,16 @@ function renderSubCard(key, bucket, cardEl, pctEl, barEl, resetEl, weeklyResetTi
   resetEl.textContent = reset
     ? (date ? `${reset} (${date})` : reset)
     : (labelText(bucket?.label) || msg('resetDayUnknown'));
+
+  // Fable's cap is a share of the weekly limit (up to 50% of it), so a full
+  // weekly limit blocks Fable even when its own bar has room left. Only Fable
+  // is documented that way; the other cards get no blocked row.
+  const blocked = weeklyPct != null && weeklyPct >= 100 && p < 100;
+  const blockedEl = $(key + 'Blocked');
+  if (blockedEl) blockedEl.hidden = !blocked;
+
   // Compact sub-caps hide the reset row; expose it on hover instead.
-  cardEl.title = resetEl.textContent;
+  cardEl.title = blocked ? `${msg('subcapBlockedByWeekly')}\n${resetEl.textContent}` : resetEl.textContent;
 }
 
 // ── Routine-runs card ───────────────────────────────────────────────────────

@@ -31,7 +31,7 @@
     "message": "모두 해제"
   },
   "fableWeekly": {
-    "message": "Fable 5 주간"
+    "message": "Fable 주간"
   },
   "opusWeekly": {
     "message": "Opus 주간"
@@ -128,10 +128,14 @@
     "message": "주간 · 모든 모델"
   },
   "weeklyIncludes": {
-    "message": "Fable 5, Opus, Sonnet, Haiku 포함"
+    "message": "Fable, Opus, Sonnet, Haiku 포함"
   },
   "subcapNote": {
     "message": "모델별 한도는 주간 한도와 함께 초기화됩니다"
+  },
+  "subcapBlockedByWeekly": {
+    "message": "주간 한도 소진으로 사용 불가",
+    "description": "Shown on a per-model card (e.g. Fable) when the weekly limit for all models is full: the model is blocked even though its own bar is not."
   },
   "dailyRoutineRuns": {
     "message": "일일 루틴 실행"
@@ -507,7 +511,7 @@
     "message": "Claude 주간 한도"
   },
   "nbFable": {
-    "message": "Fable 5 주간 한도"
+    "message": "Fable 주간 한도"
   },
   "nbOpus": {
     "message": "Opus 주간 한도"

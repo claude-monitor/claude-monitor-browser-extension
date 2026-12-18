@@ -31,7 +31,7 @@
     "message": "取消全選"
   },
   "fableWeekly": {
-    "message": "Fable 5 每週"
+    "message": "Fable 每週"
   },
   "opusWeekly": {
     "message": "Opus 每週"
@@ -128,10 +128,14 @@
     "message": "每週 · 所有模型"
   },
   "weeklyIncludes": {
-    "message": "包含 Fable 5、Opus、Sonnet 和 Haiku"
+    "message": "包含 Fable、Opus、Sonnet 和 Haiku"
   },
   "subcapNote": {
     "message": "各模型的限制會與每週限制一起重設"
+  },
+  "subcapBlockedByWeekly": {
+    "message": "每週限制已用完，暫不可用",
+    "description": "Shown on a per-model card (e.g. Fable) when the weekly limit for all models is full: the model is blocked even though its own bar is not."
   },
   "dailyRoutineRuns": {
     "message": "每日例行工作次數"
@@ -507,7 +511,7 @@
     "message": "Claude 每週限制"
   },
   "nbFable": {
-    "message": "Fable 5 每週限制"
+    "message": "Fable 每週限制"
   },
   "nbOpus": {
     "message": "Opus 每週限制"
