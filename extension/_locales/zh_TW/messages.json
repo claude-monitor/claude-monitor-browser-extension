@@ -158,7 +158,7 @@
     "message": "也有 Windows 版"
   },
   "winPromoBody": {
-    "message": "關閉瀏覽器，也能在時鐘旁查看使用量。"
+    "message": "即使關閉瀏覽器，也能在時鐘旁查看使用量。"
   },
   "ccPromoBody": {
     "message": "UsagePeek 會在時鐘旁顯示這項限制和 Claude Code 的用量。"
@@ -370,7 +370,7 @@
     "message": "每日重設"
   },
   "reviewAlert": {
-    "message": "提醒得及時嗎？為我們評分"
+    "message": "有及時收到提醒嗎？為我們評分"
   },
   "reviewFree": {
     "message": "看到 Free 方案的限制了嗎？為我們評分"
@@ -427,7 +427,7 @@
     "message": "在聊天輸入框上方顯示用量列"
   },
   "optBarHint": {
-    "message": "預設為關閉。開啟時會新增 scripting 權限（Chrome 已透過使用量端點授予 claude.ai 的存取權）。用量列只會擷取 Claude 附在每則回覆中的用量數字，絕不會儲存或傳送你的訊息。在 Free 方案中，這是唯一會顯示限制的地方。"
+    "message": "預設為關閉。開啟時會新增 scripting 權限（擴充功能讀取使用量時已取得 claude.ai 的存取權）。用量列只會擷取 Claude 附在每則回覆中的用量數字，絕不會儲存或傳送你的訊息。在 Free 方案中，這是唯一會顯示限制的地方。"
   },
   "optHistory": {
     "message": "歷史記錄"
@@ -462,7 +462,7 @@
     "message": "覺得實用嗎？"
   },
   "optReviewText": {
-    "message": "其他 Claude 使用者主要是透過簡短的評論找到這個擴充功能。只要一分鐘。"
+    "message": "其他 Claude 使用者主要是透過評論找到這個擴充功能。寫一則簡短評論只要一分鐘。"
   },
   "optLeaveReview": {
     "message": "撰寫評論 ★★★★★"
@@ -471,7 +471,7 @@
     "message": "Pro 版即將推出。"
   },
   "optProText": {
-    "message": "在手機上查看你的 Claude 限制，並在達到限制之前透過 Slack 或 Discord 收到通知。付費選用；這個擴充功能會繼續免費。"
+    "message": "在手機上查看你的 Claude 限制，並在達到限制之前透過 Slack 或 Discord 收到通知。為選購的付費服務；這個擴充功能仍維持免費。"
   },
   "optWinTitle": {
     "message": "也有 Windows 版。"
@@ -643,7 +643,7 @@
     "message": "Claude Monitor（瀏覽器擴充功能，非 Anthropic 開發）：按一下查看詳細資料"
   },
   "barForecastShort": {
-    "message": "~$P1$ 用完",
+    "message": "約 $P1$ 用完",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -651,7 +651,7 @@
     }
   },
   "msgsLeft": {
-    "message": "剩 ~$P1$ 則訊息",
+    "message": "約剩 $P1$ 則訊息",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -683,7 +683,7 @@
     }
   },
   "paceWithin": {
-    "message": "在平均步調之內（目前應為 $P1$%）",
+    "message": "未超出平均步調（目前應為 $P1$%）",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -836,7 +836,7 @@
     "message": "一律顯示每週限制"
   },
   "badgeModeWorst": {
-    "message": "工作階段，顏色依較滿的一項"
+    "message": "工作階段（顏色依用量較高的一項）"
   },
   "badgeModeAlternate": {
     "message": "工作階段與每週輪流顯示"
