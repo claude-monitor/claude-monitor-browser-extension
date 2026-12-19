@@ -559,7 +559,7 @@
     }
   },
   "barTitleReset": {
-    "message": "$P1$：已使用 $P2$%，$P3$ 後重設",
+    "message": "$P1$：已使用 $P2$%，$P3$後重設",
     "placeholders": {
       "p1": {
         "content": "$1"
