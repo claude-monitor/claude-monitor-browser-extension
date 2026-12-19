@@ -162,7 +162,7 @@
     "message": "也有 Windows 版"
   },
   "winPromoBody": {
-    "message": "关闭浏览器，也能在时钟旁查看用量。"
+    "message": "即使关闭浏览器，也能在时钟旁查看用量。"
   },
   "ccPromoBody": {
     "message": "UsagePeek 会在时钟旁显示这项限制和 Claude Code 的用量。"
@@ -431,7 +431,7 @@
     "message": "在聊天输入框上方显示用量条"
   },
   "optBarHint": {
-    "message": "默认关闭。打开时会新增 scripting 权限（Chrome 已通过用量接口授予 claude.ai 的访问权限）。用量条只提取 Claude 附在每条回复中的用量数字，绝不会保存或发送你的消息。在 Free 方案中，这是唯一会显示限制的地方。"
+    "message": "默认关闭。打开时会新增 scripting 权限（扩展读取用量时已获得 claude.ai 的访问权限）。用量条只提取 Claude 附在每条回复中的用量数字，绝不会保存或发送你的消息。在 Free 方案中，这是唯一会显示限制的地方。"
   },
   "optHistory": {
     "message": "历史记录"
@@ -475,7 +475,7 @@
     "message": "Pro 版即将推出。"
   },
   "optProText": {
-    "message": "在手机上查看你的 Claude 限制，并在达到限制之前通过 Slack 或 Discord 收到通知。付费，可选；这个扩展将继续免费。"
+    "message": "在手机上查看你的 Claude 限制，并在达到限制之前通过 Slack 或 Discord 收到通知。这是可选的付费服务；本扩展将继续免费。"
   },
   "optWinTitle": {
     "message": "也有 Windows 版。"
@@ -559,7 +559,7 @@
     }
   },
   "barTitleReset": {
-    "message": "$P1$：已使用 $P2$%，$P3$ 后重置",
+    "message": "$P1$：已使用 $P2$%，$P3$后重置",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -687,7 +687,7 @@
     }
   },
   "paceWithin": {
-    "message": "在平均节奏之内（目前应为 $P1$%）",
+    "message": "未超出平均节奏（目前应为 $P1$%）",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -840,7 +840,7 @@
     "message": "始终显示每周限制"
   },
   "badgeModeWorst": {
-    "message": "会话，颜色按较满的一项"
+    "message": "会话（颜色按用量较高的一项显示）"
   },
   "badgeModeAlternate": {
     "message": "会话与每周轮流显示"
