@@ -845,6 +845,9 @@
   "badgeModeAlternate": {
     "message": "セッションと週間を交互に"
   },
+  "tipBadgeSettings": {
+    "message": "アイコンにセッションを表示し続けるには、設定で変更してください"
+  },
   "optWeeklyFrom": {
     "message": "週間上限に切り替える使用率"
   },

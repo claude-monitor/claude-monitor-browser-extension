@@ -845,6 +845,9 @@
   "badgeModeAlternate": {
     "message": "工作階段與每週輪流顯示"
   },
+  "tipBadgeSettings": {
+    "message": "若要讓圖示一律顯示工作階段，請在設定中變更"
+  },
   "optWeeklyFrom": {
     "message": "切換為每週限制的門檻"
   },

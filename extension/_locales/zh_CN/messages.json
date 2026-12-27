@@ -845,6 +845,9 @@
   "badgeModeAlternate": {
     "message": "会话与每周轮流显示"
   },
+  "tipBadgeSettings": {
+    "message": "要让图标一直显示会话，请在设置中更改"
+  },
   "optWeeklyFrom": {
     "message": "切换为每周限制的阈值"
   },

@@ -1750,7 +1750,7 @@ async function updateBadge(data) {
   const weeklyLeads = mode === 'auto' && Boolean(weekly && weekly.pct >= (weeklyFrom ?? warnAt) && weekly.pct > (pct ?? -1));
   if (weeklyLeads) showWeekly = true;
   if (!weekly) showWeekly = false;
-  chrome.action.setTitle({ title: badgeTitle(data, pct, weekly, pace, weeklyLeads || (mode === 'weekly' && showWeekly), weeklyPaceLine(weekly)) });
+  chrome.action.setTitle({ title: badgeTitle(data, pct, weekly, pace, weeklyLeads || (mode === 'weekly' && showWeekly), weeklyPaceLine(weekly), weeklyLeads && pct !== null) });
   drawIconRing(ring ? weekly : null);
   syncBadgeTurnAlarm(mode);
 
@@ -1862,8 +1862,10 @@ function weeklyPaceLine(weekly) {
 // weekly one when there is no session figure; otherwise the weekly line gets
 // its standing against an even pace (weeklyPaceLine). The weekly line comes
 // first when the badge shows it (weeklyLeads): a spent weekly limit read
-// second, under a session at 92%, looked like room left.
-function badgeTitle(data, sessionPct, weekly, pace, weeklyLeads = false, weeklyPace = null) {
+// second, under a session at 92%, looked like room left. `settingsHint` adds a
+// line pointing to Settings, for auto's red W over a session figure only: a user who wanted the
+// session there for days of a weekly above 80% didn't know it could be changed.
+function badgeTitle(data, sessionPct, weekly, pace, weeklyLeads = false, weeklyPace = null, settingsHint = false) {
   const sessionLines = [];
   const weeklyLines = [];
   const paceLine = pace ? msg('forecastLine', formatClock(pace.eta), formatClock(pace.reset)) : null;
@@ -1881,6 +1883,7 @@ function badgeTitle(data, sessionPct, weekly, pace, weeklyLeads = false, weeklyP
     else if (weeklyPace) weeklyLines.push(weeklyPace);
   }
   const lines = weeklyLeads ? [...weeklyLines, ...sessionLines] : [...sessionLines, ...weeklyLines];
+  if (settingsHint) lines.push(msg('tipBadgeSettings'));
   lines.push(BADGE_NAME);
   return lines.join('\n');
 }

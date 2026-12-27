@@ -845,6 +845,9 @@
   "badgeModeAlternate": {
     "message": "세션과 주간 번갈아"
   },
+  "tipBadgeSettings": {
+    "message": "아이콘에 세션을 계속 표시하려면 설정에서 변경하세요"
+  },
   "optWeeklyFrom": {
     "message": "주간 한도로 전환하는 기준"
   },
