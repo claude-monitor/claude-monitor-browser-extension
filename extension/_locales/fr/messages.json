@@ -845,6 +845,9 @@
   "badgeModeAlternate": {
     "message": "Session et hebdo en alternance"
   },
+  "tipBadgeSettings": {
+    "message": "Pour garder la session sur l'icône, modifiez-le dans les Paramètres"
+  },
   "optWeeklyFrom": {
     "message": "Passer à la limite hebdo à partir de"
   },

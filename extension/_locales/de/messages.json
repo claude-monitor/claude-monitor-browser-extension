@@ -845,6 +845,9 @@
   "badgeModeAlternate": {
     "message": "Sitzung und Woche im Wechsel"
   },
+  "tipBadgeSettings": {
+    "message": "Um die Sitzung am Symbol zu behalten, ändere das in den Einstellungen"
+  },
   "optWeeklyFrom": {
     "message": "Ab hier zum Wochenlimit wechseln"
   },

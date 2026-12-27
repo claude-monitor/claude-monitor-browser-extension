@@ -845,6 +845,9 @@
   "badgeModeAlternate": {
     "message": "Sesión y semanal, alternando"
   },
+  "tipBadgeSettings": {
+    "message": "Para dejar la sesión en el ícono, cámbialo en Ajustes"
+  },
   "optWeeklyFrom": {
     "message": "Pasar al límite semanal desde"
   },

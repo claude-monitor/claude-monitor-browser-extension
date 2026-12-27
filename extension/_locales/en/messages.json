@@ -845,6 +845,9 @@
   "badgeModeAlternate": {
     "message": "Session and weekly, taking turns"
   },
+  "tipBadgeSettings": {
+    "message": "To keep the session on the icon, change it in Settings"
+  },
   "optWeeklyFrom": {
     "message": "Switch to the weekly limit from"
   },
