@@ -866,6 +866,9 @@
   "productsWeek": {
     "message": "本週各產品用量"
   },
+  "productsMenu": {
+    "message": "依產品"
+  },
   "productChats": {
     "message": "聊天"
   },
