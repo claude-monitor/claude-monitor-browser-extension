@@ -431,7 +431,10 @@
     "message": "Mostrar uma barra de uso acima da caixa de chat"
   },
   "optBarHint": {
-    "message": "Desativada por padrão. Ao ativar, ela adiciona a permissão de scripting (o Chrome já concede o claude.ai pelos endpoints de uso). A barra extrai apenas os números de uso que o Claude anexa a cada resposta; nunca guarda nem envia suas mensagens. No plano Free, é o único lugar onde seus limites aparecem."
+    "message": "Desative a barra aqui ou com o ✕ na ponta direita dela. Ela se atualiza após cada resposta sem lê-la. A segunda opção extrai os números de uso que o Claude anexa a cada resposta; suas mensagens nunca são guardadas nem enviadas. No plano Free, essa é a única fonte dos seus limites, então as duas opções andam juntas; nos planos pagos, ela acrescenta a estimativa de mensagens restantes."
+  },
+  "optBarReader": {
+    "message": "Ler os números de cada resposta"
   },
   "optHistory": {
     "message": "Histórico"
@@ -697,6 +700,15 @@
   "barPillHide": {
     "message": "Ocultar até recarregar a página"
   },
+  "barHide": {
+    "message": "Desativar a barra"
+  },
+  "barHidden": {
+    "message": "Barra desativada. Você pode reativá-la nas configurações da extensão."
+  },
+  "barUndo": {
+    "message": "Desfazer"
+  },
   "wcPageTitle": {
     "message": "Boas-vindas ao Claude Monitor"
   },
@@ -731,6 +743,9 @@
   },
   "wcBarNote": {
     "message": "Só no claude.ai. Extrai apenas os números de uso de cada resposta; nunca guarda nem envia suas mensagens. Desative quando quiser."
+  },
+  "wcBarNoteDefault": {
+    "message": "Só no claude.ai, e não lê suas conversas. Para desativar, clique no ✕ da barra ou abra as Configurações."
   },
   "wcBarOn": {
     "message": "Ativada. Seus limites aparecem acima da caixa de chat no claude.ai."

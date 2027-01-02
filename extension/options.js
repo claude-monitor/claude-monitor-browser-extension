@@ -153,16 +153,25 @@ function saveBadgeSettings(e) {
 [badgeModeEl, weeklyFromEl, iconRingEl].forEach(el => el.addEventListener('change', saveBadgeSettings));
 
 // ─── On-page bar ─────────────────────────────────────────────────────────────
-// Both permissions are optional and requested here, from the click. Turning the
-// bar off gives `scripting` back instead of just hiding it.
+// Two boxes, one `pageBar` key: the bar, and the reader that takes
+// the figures out of each reply. In Firefox both permissions are optional and requested here, from
+// the click; turning the bar off gives `scripting` back instead of just hiding
+// it. In Chrome and Edge `scripting` is required and the request resolves at once.
 
 const PAGE_BAR_PERMS = { origins: ['https://claude.ai/*'], permissions: ['scripting'] };
+const SCRIPTING_REQUIRED = chrome.runtime.getManifest().permissions.includes('scripting');
 const pageBarEl = document.getElementById('pageBarEnabled');
+const pageBarReaderEl = document.getElementById('pageBarReader');
 
 function renderPageBar() {
-  chrome.storage.local.get('pageBar', ({ pageBar }) => {
+  chrome.storage.local.get(['pageBar', 'claudePlan'], ({ pageBar, claudePlan }) => {
     chrome.permissions.contains(PAGE_BAR_PERMS, (granted) => {
-      pageBarEl.checked = Boolean(pageBar?.enabled && granted);
+      const reader = pageBar?.reader !== false;
+      // On the Free plan the bar shows nothing without the reader, so it isn't on.
+      const on = Boolean(pageBar?.enabled && granted) && (reader || claudePlan?.label !== 'Free');
+      pageBarEl.checked = on;
+      pageBarReaderEl.checked = on && reader;
+      pageBarReaderEl.disabled = !on;
     });
   });
 }
@@ -175,18 +184,22 @@ pageBarEl.addEventListener('change', () => {
         flashStatus(msg('stPermDenied'));
         return;
       }
-      chrome.storage.local.set({ pageBar: { enabled: true } }, () => flashStatus(msg('stSaved')));
+      chrome.storage.local.get(['pageBar', 'claudePlan'], ({ pageBar, claudePlan }) => {
+        // The reader comes back as it was left, except on the Free plan.
+        const reader = claudePlan?.label === 'Free' || pageBar?.reader !== false;
+        chrome.storage.local.set({ pageBar: { enabled: true, reader } }, () => flashStatus(msg('stSaved')));
+      });
     });
   } else {
     // Chrome ignores the path in host permissions, so the required API hosts
     // already grant claude.ai/* and a remove that names it is refused whole
-    // ("You cannot remove required permissions"), which used to leave
-    // `scripting` granted. Scripting goes on its own, after the scripts are
-    // unregistered: registrations outlive the permission and can't be removed
-    // without it. The origin is still asked for, for browsers that grant it
-    // apart.
-    chrome.storage.local.set({ pageBar: { enabled: false } }, async () => {
+    // ("You cannot remove required permissions"). Scripting goes on its own,
+    // after the scripts are unregistered: registrations outlive the permission
+    // and can't be removed without it. The origin is still asked for, for
+    // browsers that grant it apart.
+    chrome.storage.local.set({ pageBar: { enabled: false, reader: pageBarReaderEl.checked } }, async () => {
       try { await chrome.scripting?.unregisterContentScripts(); } catch { /* scripting not granted */ }
+      if (SCRIPTING_REQUIRED) { flashStatus(msg('stSaved')); return; }
       chrome.permissions.remove({ permissions: PAGE_BAR_PERMS.permissions }, () => {
         void chrome.runtime.lastError;
         chrome.permissions.remove({ origins: PAGE_BAR_PERMS.origins }, () => {
@@ -196,6 +209,15 @@ pageBarEl.addEventListener('change', () => {
       });
     });
   }
+});
+
+pageBarReaderEl.addEventListener('change', () => {
+  chrome.storage.local.set({ pageBar: { enabled: true, reader: pageBarReaderEl.checked } }, () => flashStatus(msg('stSaved')));
+});
+
+// Also when the bar's own ✕ or the popup changes it with this page open.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && (changes.pageBar || changes.claudePlan)) renderPageBar();
 });
 
 renderPageBar();

@@ -1,9 +1,10 @@
 // ─── Claude Usage Monitor: on-page usage bar ────────────────────────────────
-// Optional, off by default. Shows the session and weekly limits in a slim strip
+// On by default in new Chrome and Edge installs, one click away elsewhere; its
+// ✕ and Settings turn it off. Shows the session and weekly limits in a slim strip
 // right above claude.ai's chat box (and Claude Code's prompt box), so the
 // numbers are in view while you type. It renders what the background already
-// stored (no requests of its own) and relays the limits page/stream.js reads
-// from each reply to the background. Everything lives in a closed shadow root,
+// stored (no requests of its own), asks for a new reading when a reply ends and, when the user turned the reply reader
+// on, relays the limits page/stream.js reads from each reply. Everything lives in a closed shadow root,
 // so claude.ai's styles can't leak in and ours can't leak out.
 
 (() => {
@@ -77,7 +78,7 @@
     return `https://claude-monitor.com${prefix}/${prefix === '/es' ? 'guia-de-instalacion' : 'getting-started'}#troubleshooting`;
   })();
 
-  let state = { usage: null, plan: null, authBackoff: null, fetchFailures: null, enabled: true };
+  let state = { usage: null, plan: null, authBackoff: null, fetchFailures: null, enabled: true, reader: false };
   let host = null;
   let root = null;
 
@@ -97,7 +98,7 @@
     if (event.source !== window || event.origin !== location.origin) return;
     // Turned off since this page loaded: the scripts stay until a reload, the
     // relay stops now (the background checks again).
-    if (!state.enabled) return;
+    if (!state.enabled || !state.reader) return;
     const data = event.data;
     if (!data || data.source !== 'claude-usage-monitor') return;
     if (data.type === 'stream-miss') send({ type: 'STREAM_MISS', orgId: data.orgId ?? null });
@@ -133,6 +134,7 @@
         authBackoff: s.authBackoff || null,
         fetchFailures: s.fetchFailures || null,
         enabled: s.pageBar?.enabled !== false,
+        reader: s.pageBar?.reader !== false,
         forecast: s.forecast || null,
         msgLeft: s.msgLeft || null,
         streamMiss: s.streamMiss || null,
@@ -212,6 +214,9 @@
 
   function retire() {
     observer.disconnect();
+    replyChanges.disconnect();
+    requests?.disconnect();
+    clearTimeout(replyTimer);
     clearInterval(ticker);
     clearTimeout(pillTimer);
     unmount();
@@ -224,6 +229,15 @@
     }
   }
 
+  // On by default means nobody asked for it yet, so without the reader it waits
+  // for a figure instead of taking space to say there is none. That also leaves
+  // the Free plan out: its limits only come with replies, and the popup and the
+  // welcome page offer the click that turns the reader on.
+  function wanted() {
+    if (hiddenUntil > Date.now()) return true;
+    return state.enabled && (state.reader || Boolean(state.usage && state.plan?.label !== 'Free'));
+  }
+
   function ensureMounted() {
     if (!alive()) { retire(); return; }
     if (!loaded) return;
@@ -233,13 +247,13 @@
       lastPath = path;
       missingSince = 0;
     }
-    const target = state.enabled ? anchor() : null;
+    const target = wanted() ? anchor() : null;
     if (target?.parentElement) {
       missingSince = 0;
       mountInline(target);
       return;
     }
-    if (!state.enabled || pillClosed || !CHAT_ROUTE.test(path) || innerWidth < PILL_MIN_WIDTH) {
+    if (!wanted() || pillClosed || !CHAT_ROUTE.test(path) || innerWidth < PILL_MIN_WIDTH) {
       unmount();
       return;
     }
@@ -338,6 +352,75 @@
     health = { anchored, mode: how, page, at: Date.now() };
     store({ barHealth: health });
   }
+
+  // ── A reading after each reply, without reading the reply ─────────────────
+  // For who has the bar without the reply reader. The browser lists the
+  // requests a page finished, address only: one of these means a message went
+  // out (or a chat was opened). From there the conversation changing, whatever
+  // it changes to, means a reply is being written; once it is still, the usage
+  // has moved and the background reads it again. No content is looked at: the
+  // mutation records are used for where they happened, never for what.
+  const REPLY_PATH = /^\/api\/organizations\/[^/]+\/chat_conversations\/[^/]+\/(?:retry_)?completion$|^\/claudeai-rpc\/[\w.]*ConversationService\/(?:StreamTimeline|PerformAction)$/;
+  const REPLY_QUIET_MS = 4 * 1000;
+  const REPLY_ASK_GAP_MS = 20 * 1000;
+  const REPLY_MAX_WAIT_MS = 60 * 1000;       // a long reply still updates on the way
+  const REPLY_WATCH_MS = 10 * 60 * 1000;     // after the last of those requests
+  const REPLY_RUN_MS = 2 * 1000;             // shorter bursts are menus and tooltips
+  let replyUntil = 0;
+  let replyTimer = null;
+  let replyPendingSince = 0;
+  let replyAskedAt = 0;
+  let runFrom = 0;
+  let runLast = 0;
+
+  function asksAfterReply() {
+    return state.enabled && !state.reader && Boolean(state.usage) && state.plan?.label !== 'Free';
+  }
+
+  function askAfterReply() {
+    replyTimer = null;
+    replyPendingSince = 0;
+    runFrom = 0;
+    if (!alive() || !asksAfterReply()) return;
+    replyAskedAt = Date.now();
+    send({ type: 'REFRESH', source: 'reply' });
+  }
+
+  function armReplyAsk() {
+    const now = Date.now();
+    if (!replyPendingSince) replyPendingSince = now;
+    const at = Math.max(Math.min(now + REPLY_QUIET_MS, replyPendingSince + REPLY_MAX_WAIT_MS), replyAskedAt + REPLY_ASK_GAP_MS);
+    clearTimeout(replyTimer);
+    replyTimer = setTimeout(askAfterReply, Math.max(0, at - now));
+  }
+
+  const replyChanges = new MutationObserver((records) => {
+    const now = Date.now();
+    if (now > replyUntil) { replyChanges.disconnect(); return; }
+    // Typing the next message changes the page too.
+    if (anchored && records.every(r => anchored.contains(r.target))) return;
+    if (!runFrom || now - runLast > REPLY_RUN_MS) runFrom = now;
+    runLast = now;
+    if (replyPendingSince || now - runFrom >= REPLY_RUN_MS) armReplyAsk();
+  });
+
+  let requests = null;
+  try {
+    requests = new PerformanceObserver((list) => {
+      if (!asksAfterReply()) return;
+      const sent = list.getEntries().some((entry) => {
+        try {
+          const url = new URL(entry.name);
+          return url.origin === location.origin && REPLY_PATH.test(url.pathname);
+        } catch { return false; }
+      });
+      if (!sent) return;
+      replyUntil = Date.now() + REPLY_WATCH_MS;
+      replyChanges.observe(document.body, { childList: true, characterData: true, subtree: true });
+      armReplyAsk();
+    });
+    requests.observe({ type: 'resource' });
+  } catch { /* not supported: the regular readings still come */ }
 
   let scheduled = false;
   const observer = new MutationObserver(() => {
@@ -503,8 +586,9 @@
       all: unset; cursor: pointer; color: var(--dim); font-size: 11px; line-height: 1;
       padding: 2px 4px; border-radius: 4px;
     }
+    .undo { all: unset; cursor: pointer; color: var(--text); text-decoration: underline; border-radius: 4px; }
     .close:hover, .stars:hover { color: var(--text); }
-    .brand:focus-visible, .stars:focus-visible, .help:focus-visible, .close:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .brand:focus-visible, .stars:focus-visible, .help:focus-visible, .close:focus-visible, .undo:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
     @media (max-width: 900px) { .brand-name { display: none; } }
     @media (max-width: 640px) { .review { display: none; } }
     @media (max-width: 520px) { .reset { display: none; } }
@@ -620,6 +704,26 @@
     return { extraTitle, notes };
   }
 
+  // ✕ on the strip: off for good, on every tab. This one keeps a line for a few
+  // seconds that says where to bring it back, with an undo.
+  const HIDDEN_NOTE_MS = 10 * 1000;
+  let hiddenUntil = 0;
+  let hiddenTimer = null;
+
+  function setEnabled(enabled) {
+    clearTimeout(hiddenTimer);
+    hiddenUntil = enabled ? 0 : Date.now() + HIDDEN_NOTE_MS;
+    if (!enabled) hiddenTimer = setTimeout(() => { hiddenUntil = 0; ensureMounted(); }, HIDDEN_NOTE_MS);
+    store({ pageBar: { enabled, reader: state.reader } });
+  }
+
+  function hiddenLine() {
+    const undo = el('button', 'undo', msg('barUndo'));
+    undo.type = 'button';
+    undo.addEventListener('click', () => setEnabled(true));
+    return [el('span', 'note', msg('barHidden')), undo];
+  }
+
   let reviewClosed = false;
 
   function reviewDue() {
@@ -706,6 +810,11 @@
     bar.setAttribute('role', 'status');
     bar.setAttribute('aria-label', msg('barAria'));
     bar.append(brand(pill));
+    if (!state.enabled) {
+      bar.append(...hiddenLine());
+      root.replaceChildren(el('style', null, STYLE), bar);
+      return;
+    }
     if (session || weekly) {
       // A spent weekly limit blocks every chat until it resets: it goes first,
       // with the clock of its reset, and the session drops its clock, forecast
@@ -734,6 +843,8 @@
     const cap = (session || weekly) && !fromStream ? tightestCap(state.usage, weekly) : null;
     if (cap) [...bar.querySelectorAll('.seg')].pop().after(segment(cap.label, cap.b, { compact: pill }));
     if (pill) bar.append(closeButton(msg('barPillHide'), () => { pillClosed = true; unmount(); }));
+    // Not next to the review line, which ends in a ✕ of its own.
+    else if (!bar.querySelector('.review')) bar.append(closeButton(msg('barHide'), () => setEnabled(false)));
     const style = el('style', null, STYLE);
     root.replaceChildren(style, bar);
     fitClocks(bar);

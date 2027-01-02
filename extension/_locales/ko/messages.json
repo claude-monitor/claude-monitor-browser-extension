@@ -431,7 +431,10 @@
     "message": "채팅 입력창 위에 사용량 바 표시"
   },
   "optBarHint": {
-    "message": "기본값은 꺼짐입니다. 켜면 scripting 권한이 추가됩니다(Chrome은 사용량 엔드포인트를 통해 이미 claude.ai 접근을 허용합니다). 바는 Claude가 각 답변에 첨부하는 사용량 수치만 추출하며 메시지를 저장하거나 전송하지 않습니다. Free 플랜에서는 한도가 표시되는 유일한 곳입니다."
+    "message": "바는 여기 또는 바 오른쪽 끝의 ✕로 끌 수 있습니다. 바는 답변을 읽지 않고도 답변이 끝날 때마다 업데이트됩니다. 두 번째 옵션은 Claude가 각 답변에 첨부하는 사용량 수치를 추출하며, 메시지는 절대 저장하거나 전송하지 않습니다. Free 플랜에서는 이것이 한도를 알 수 있는 유일한 출처이므로 두 옵션이 함께 켜집니다. 유료 플랜에서는 남은 메시지 수 추정치가 추가됩니다."
+  },
+  "optBarReader": {
+    "message": "각 답변의 수치 읽기"
   },
   "optHistory": {
     "message": "기록"
@@ -697,6 +700,15 @@
   "barPillHide": {
     "message": "페이지를 새로 고칠 때까지 숨기기"
   },
+  "barHide": {
+    "message": "바 끄기"
+  },
+  "barHidden": {
+    "message": "바를 껐습니다. 확장 프로그램 설정에서 다시 켤 수 있습니다."
+  },
+  "barUndo": {
+    "message": "실행 취소"
+  },
   "wcPageTitle": {
     "message": "Claude Monitor에 오신 것을 환영합니다"
   },
@@ -731,6 +743,9 @@
   },
   "wcBarNote": {
     "message": "claude.ai에서만 동작합니다. 각 답변에서 사용량 수치만 추출하며 메시지를 저장하거나 전송하지 않습니다. 언제든 끌 수 있습니다."
+  },
+  "wcBarNoteDefault": {
+    "message": "claude.ai에서만 동작하며 채팅을 읽지 않습니다. 끄려면 바의 ✕를 클릭하거나 설정을 여세요."
   },
   "wcBarOn": {
     "message": "켜짐. claude.ai 채팅 입력창 위에 한도가 표시됩니다."

@@ -431,7 +431,10 @@
     "message": "Nutzungsleiste über dem Chatfeld anzeigen"
   },
   "optBarHint": {
-    "message": "Standardmäßig aus. Beim Aktivieren kommt die Berechtigung „scripting“ hinzu (Chrome gewährt claude.ai bereits über die Nutzungs-Endpunkte). Die Leiste liest nur die Nutzungswerte aus, die Claude jeder Antwort beifügt; sie speichert oder sendet nie deine Nachrichten. Im Free-Plan ist sie der einzige Ort, an dem deine Limits erscheinen."
+    "message": "Schalte die Leiste hier oder mit dem ✕ an ihrem rechten Ende aus. Sie aktualisiert sich nach jeder Antwort, ohne sie zu lesen. Die zweite Option liest die Nutzungswerte aus, die Claude jeder Antwort beifügt; deine Nachrichten werden nie gespeichert oder gesendet. Im Free-Plan ist das die einzige Quelle deiner Limits, daher gehört dort beides zusammen; in Bezahlplänen kommt die Schätzung der verbleibenden Nachrichten hinzu."
+  },
+  "optBarReader": {
+    "message": "Werte aus jeder Antwort auslesen"
   },
   "optHistory": {
     "message": "Verlauf"
@@ -697,6 +700,15 @@
   "barPillHide": {
     "message": "Ausblenden, bis die Seite neu geladen wird"
   },
+  "barHide": {
+    "message": "Leiste ausschalten"
+  },
+  "barHidden": {
+    "message": "Leiste ausgeschaltet. Du kannst sie in den Einstellungen der Erweiterung wieder einschalten."
+  },
+  "barUndo": {
+    "message": "Rückgängig"
+  },
   "wcPageTitle": {
     "message": "Willkommen bei Claude Monitor"
   },
@@ -731,6 +743,9 @@
   },
   "wcBarNote": {
     "message": "Nur auf claude.ai. Liest aus jeder Antwort nur die Nutzungswerte aus; speichert oder sendet nie deine Nachrichten. Jederzeit abschaltbar."
+  },
+  "wcBarNoteDefault": {
+    "message": "Nur auf claude.ai, und sie liest deine Chats nicht. Zum Ausschalten klicke auf das ✕ in der Leiste oder öffne die Einstellungen."
   },
   "wcBarOn": {
     "message": "Aktiv. Deine Limits erscheinen auf claude.ai über dem Chatfeld."

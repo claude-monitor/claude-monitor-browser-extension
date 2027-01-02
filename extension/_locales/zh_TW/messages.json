@@ -431,7 +431,10 @@
     "message": "在聊天輸入框上方顯示用量列"
   },
   "optBarHint": {
-    "message": "預設為關閉。開啟時會新增 scripting 權限（擴充功能讀取用量時已取得 claude.ai 的存取權）。用量列只會擷取 Claude 附在每則回覆中的用量數字，絕不會儲存或傳送你的訊息。在 Free 方案中，這是唯一會顯示限制的地方。"
+    "message": "可以在這裡或點按用量列右端的 ✕ 將其關閉。用量列會在每則回覆後更新，但不會讀取回覆內容。第二項會擷取 Claude 附在每則回覆中的用量數字，絕不會儲存或傳送你的訊息。在 Free 方案中，這是限制資料的唯一來源，因此兩項需要一起啟用；在付費方案中，它會加上剩餘訊息數的估算。"
+  },
+  "optBarReader": {
+    "message": "讀取每則回覆中的數字"
   },
   "optHistory": {
     "message": "歷史記錄"
@@ -697,6 +700,15 @@
   "barPillHide": {
     "message": "隱藏到頁面重新載入為止"
   },
+  "barHide": {
+    "message": "關閉用量列"
+  },
+  "barHidden": {
+    "message": "用量列已關閉。你可以在擴充功能的設定中重新開啟。"
+  },
+  "barUndo": {
+    "message": "復原"
+  },
   "wcPageTitle": {
     "message": "歡迎使用 Claude Monitor"
   },
@@ -731,6 +743,9 @@
   },
   "wcBarNote": {
     "message": "只在 claude.ai 上運作。只會從每則回覆中擷取用量數字，絕不會儲存或傳送你的訊息。隨時可以關閉。"
+  },
+  "wcBarNoteDefault": {
+    "message": "只在 claude.ai 上運作，不會讀取你的聊天。若要關閉，請點按用量列上的 ✕ 或開啟設定。"
   },
   "wcBarOn": {
     "message": "已開啟。你的限制會顯示在 claude.ai 的聊天輸入框上方。"

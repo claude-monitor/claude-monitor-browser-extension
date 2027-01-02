@@ -431,7 +431,10 @@
     "message": "Show a usage bar above the chat box"
   },
   "optBarHint": {
-    "message": "Off by default. Turning it on adds the scripting permission (Chrome already grants claude.ai through the usage endpoints). The bar extracts only the usage figures Claude attaches to each reply; it never stores or sends your messages. On the Free plan this is the only place your limits appear."
+    "message": "Turn the bar off here or with the ✕ at its right end. It updates after each reply without reading it. The second option extracts the usage figures Claude attaches to each reply; your messages are never stored or sent. On the Free plan that is the only source of your limits, so the two go together; on paid plans it adds the estimate of messages left."
+  },
+  "optBarReader": {
+    "message": "Read the figures in each reply"
   },
   "optHistory": {
     "message": "History"
@@ -697,6 +700,15 @@
   "barPillHide": {
     "message": "Hide until the page reloads"
   },
+  "barHide": {
+    "message": "Turn off the bar"
+  },
+  "barHidden": {
+    "message": "Bar turned off. You can turn it back on in the extension's settings."
+  },
+  "barUndo": {
+    "message": "Undo"
+  },
   "wcPageTitle": {
     "message": "Welcome to Claude Monitor"
   },
@@ -731,6 +743,9 @@
   },
   "wcBarNote": {
     "message": "Only on claude.ai. Extracts only the usage figures from each reply; never stores or sends your messages. Turn it off anytime."
+  },
+  "wcBarNoteDefault": {
+    "message": "Only on claude.ai, and it doesn't read your chats. To turn it off, click the ✕ on the bar or open Settings."
   },
   "wcBarOn": {
     "message": "On. Your limits appear above the chat box on claude.ai."
