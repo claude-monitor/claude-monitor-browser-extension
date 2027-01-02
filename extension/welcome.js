@@ -1,8 +1,8 @@
 // ─── Claude Usage Monitor: Welcome ───────────────────────────────────────────
 // Opened by the worker on install only. Each step reads the same storage the
-// popup does and ticks itself off live. The bar and alerts permissions are
-// optional and need a click on an extension page, which is why this page
-// exists: it is the first place a fresh install can ask for them.
+// popup does and ticks itself off live. Alerts need a permission, and so
+// does the bar in Firefox; both take a click on an extension page. In Chrome and
+// Edge the bar is already on, and this page says so and how to turn it off.
 
 const SIGN_IN_URL    = 'https://claude.ai/login';
 const CHAT_URL       = 'https://claude.ai/new';
@@ -134,7 +134,13 @@ document.addEventListener('visibilitychange', () => {
 const barStep   = $('stepBar');
 const barBtn    = $('barBtn');
 const barStatus = $('barStatus');
+const barNote   = $('barNote');
 const freeNote  = $('freeNote');
+
+// On the Free plan the bar needs the reply reader, which is never on by default.
+function barWorks(pageBar, plan) {
+  return Boolean(pageBar?.enabled) && !(pageBar.reader === false && plan?.label === 'Free');
+}
 
 // 'waiting' is on with nothing to show yet: the Free plan before a message.
 function renderBar(state) {
@@ -146,8 +152,9 @@ function renderBar(state) {
 
 async function renderBarFromStorage() {
   const { pageBar, claudePlan, claudeUsage } = await chrome.storage.local.get(['pageBar', 'claudePlan', 'claudeUsage']);
-  const on = Boolean(pageBar?.enabled) && await permissionGranted(PAGE_BAR_PERMS);
+  const on = barWorks(pageBar, claudePlan) && await permissionGranted(PAGE_BAR_PERMS);
   const waiting = claudePlan?.label === 'Free' && !claudeUsage;
+  barNote.textContent = msg(on && pageBar.reader === false ? 'wcBarNoteDefault' : 'wcBarNote');
   if (on) renderBar(waiting ? 'waiting' : 'on');
   else if (barStep.dataset.state === 'done') renderBar('off');   // turned off since
 }
@@ -188,7 +195,8 @@ barBtn.addEventListener('click', () => {
       renderBar('denied');
       return;
     }
-    chrome.storage.local.set({ pageBar: { enabled: true } }, () => {
+    chrome.storage.local.remove('pageBarRequested');
+    chrome.storage.local.set({ pageBar: { enabled: true, reader: true } }, () => {
       renderBarFromStorage();
       openClaudeInBackground();
     });
@@ -262,7 +270,7 @@ const WATCHED = ['claudeUsage', 'claudePlan', 'authBackoff', 'lastRefresh', 'pag
 
 async function renderAll() {
   const stored = await chrome.storage.local.get(WATCHED);
-  renderSign(stored, Boolean(stored.pageBar?.enabled) && await permissionGranted(PAGE_BAR_PERMS));
+  renderSign(stored, barWorks(stored.pageBar, stored.claudePlan) && await permissionGranted(PAGE_BAR_PERMS));
   freeNote.hidden = stored.claudePlan?.label !== 'Free';
   renderBarFromStorage();
   renderAlerts(stored.notifSettings);
@@ -277,8 +285,8 @@ chrome.permissions.onRemoved?.addListener(renderAll);
 
 // With the bar on, Done goes to claude.ai to see it, then closes this tab.
 $('doneBtn').addEventListener('click', async () => {
-  const { pageBar } = await chrome.storage.local.get('pageBar');
-  if (pageBar?.enabled && await permissionGranted(PAGE_BAR_PERMS)) await focusClaude();
+  const { pageBar, claudePlan } = await chrome.storage.local.get(['pageBar', 'claudePlan']);
+  if (barWorks(pageBar, claudePlan) && await permissionGranted(PAGE_BAR_PERMS)) await focusClaude();
   chrome.tabs.getCurrent((tab) => {
     if (tab?.id !== undefined) chrome.tabs.remove(tab.id);
     else window.close();
