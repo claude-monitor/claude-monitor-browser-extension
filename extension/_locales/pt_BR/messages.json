@@ -856,5 +856,31 @@
   },
   "optBadgeHint": {
     "message": "Automático mostra a sessão até que um limite semanal chegue a esse valor e esteja mais cheio que a sessão; aí mostra o semanal em vermelho, como W81. Alternando troca a cada 30 segundos. A barra deixa o limite semanal à vista, seja qual for o número."
+  },
+  "weekOnTrack": {
+    "message": "No ritmo: dura até reiniciar"
+  },
+  "claudeProjection": {
+    "message": "Projeção do próprio Claude para seu limite semanal"
+  },
+  "productsWeek": {
+    "message": "Esta semana por produto"
+  },
+  "productsMenu": {
+    "message": "Por produto"
+  },
+  "productChats": {
+    "message": "Conversas"
+  },
+  "productOther": {
+    "message": "Outros"
+  },
+  "productOfLimit": {
+    "message": "$P1$% do seu limite semanal",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

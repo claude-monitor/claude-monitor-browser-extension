@@ -30,6 +30,7 @@ It displays your usage buckets:
 - **Weekly limit**: the weekly usage percentage across all models.
 - **Per-model weekly sub-limits**: Fable, Opus, Sonnet and Claude Design weekly usage (on paid plans). Show or hide each from the **Metrics** section of the popup's options menu.
 - **Daily routine runs**: included Claude Code routine runs as a `used / limit` count (on plans that include them).
+- **This week by product**: how the weekly usage splits between Claude Code, chats, Cowork and the rest, as Claude reports it. Hover a row for its share of the weekly limit.
 - **Paid extra credits**: spend against your monthly limit, plus your remaining prepaid balance, when your plan has them enabled.
 - **Your plan**: a badge in the popup header shows your Claude subscription (e.g. *Max*).
 
@@ -70,11 +71,11 @@ The extension refreshes usage through Claude.ai's internal authenticated API.
 - Per-model weekly sub-limit cards (Fable, Opus, Sonnet and Claude Design), offered on paid plans.
 - Usage history with a trend line under the session, weekly and spend bars, hover readout, configurable retention and JSON/CSV export.
 - Desktop notifications at 80% and 95%, with configurable thresholds, and one when a session, weekly limit or per-model cap that crossed the warning threshold resets.
-- Pace forecast: when your session (or week) is filling fast enough to hit the limit before it resets, the popup, the bar and the toolbar tooltip show roughly when.
+- Pace forecast: when your session (or week) is filling fast enough to hit the limit before it resets, the popup, the bar and the toolbar tooltip show roughly when. For the week, Claude's own projection is used when it sends one, and the popup also says when you are on track to last until the reset.
 - Pace marker: a tick on the session and weekly bars (and rings) marks where an even pace to the reset would be by now, so a fill past it means the window is going faster than it lasts. Well past it, the card says so. Turn it off under **Pace marker** in the view menu.
 - Estimated messages left in the session, from the usage figures of your last replies (with the bar on).
 - Organization picker in the popup header for accounts with more than one Claude organization.
-- **Display options** menu in the popup: a **Metrics** section to show/hide optional cards (per-model weekly limits, daily routine runs and extra credits, with Select all / Deselect all), a **Design** section for the four layouts, the trend line and the pace marker, and a **Theme** section with six color palettes; your choices are remembered.
+- **Display options** menu in the popup: a **Metrics** section to show/hide optional cards (per-model weekly limits, daily routine runs, usage by product and extra credits, with Select all / Deselect all), a **Design** section for the four layouts, the trend line and the pace marker, and a **Theme** section with six color palettes; your choices are remembered.
 - Daily routine-runs card (`used / limit`), shown only on plans that include routine runs.
 - Paid extra-credits card with spend, monthly limit and prepaid balance.
 - Subscription badge in the header (Max, Pro, Team, etc.).

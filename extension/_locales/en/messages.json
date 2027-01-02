@@ -856,5 +856,31 @@
   },
   "optBadgeHint": {
     "message": "Automatic shows the session until a weekly limit reaches this figure and is fuller than the session; then it shows the weekly one in red, as W81. Taking turns switches every 30 seconds. The bar keeps the weekly limit in sight whatever the number shows."
+  },
+  "weekOnTrack": {
+    "message": "On track to last until the reset"
+  },
+  "claudeProjection": {
+    "message": "Claude's own projection for your weekly limit"
+  },
+  "productsWeek": {
+    "message": "This week by product"
+  },
+  "productsMenu": {
+    "message": "By product"
+  },
+  "productChats": {
+    "message": "Chats"
+  },
+  "productOther": {
+    "message": "Other"
+  },
+  "productOfLimit": {
+    "message": "$P1$% of your weekly limit",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

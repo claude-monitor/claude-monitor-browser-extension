@@ -337,7 +337,7 @@ async function applyStreamVerdict(data) {
   const { streamVerdict } = await chrome.storage.local.get('streamVerdict');
   for (const key of ['session', 'weekly']) {
     const pct = verdictPct(data?.[key], streamVerdict?.[key]);
-    if (pct !== null) data[key].percentage = pct;
+    if (pct !== null) Object.assign(data[key], { percentage: pct, precise: null });
   }
 }
 
@@ -409,7 +409,7 @@ async function updateMsgEstimate(data) {
     const delta = last - Number(entries[0].u);
     if (delta >= MSG_EST_MIN_DELTA - 1e-9) {
       const rate = delta / (count - 1);
-      const remaining = 1 - Math.max(last, (badgePct(usage, 'session') ?? 0) / 100);
+      const remaining = 1 - Math.max(last, (usage.session.precise ?? badgePct(usage, 'session') ?? 0) / 100);
       const n = Math.floor(remaining / rate);
       if (n >= 1) estimate = { n, basedOn: count, reset: msgLog.reset, at: Date.now() };
     }
@@ -728,7 +728,7 @@ async function refreshUsageFromApi({ force = false } = {}) {
     let activeOrgId = orgId;
     let usage;
     try {
-      usage = await fetchClaudeJson(`${API_BASE}/organizations/${orgId}/usage`);
+      usage = await fetchUsage(orgId);
     } catch (error) {
       if (String(error?.message || '').startsWith('http-404')) {
         // Expire the cache but keep the old id, so getClaudeOrgId can tell an
@@ -737,7 +737,7 @@ async function refreshUsageFromApi({ force = false } = {}) {
         const retriedOrgId = await getClaudeOrgId();
         if (!retriedOrgId) throw error;
         activeOrgId = retriedOrgId;
-        usage = await fetchClaudeJson(`${API_BASE}/organizations/${retriedOrgId}/usage`);
+        usage = await fetchUsage(retriedOrgId);
       } else {
         throw error;
       }
@@ -913,6 +913,20 @@ function planLabel(tier, caps, ravenType) {
   return null; // unknown tier → show nothing rather than a wrong label
 }
 
+// `pace=1` is what claude.ai's own usage page sends to get the weekly
+// projection; without it `pace` comes back null. A browser that matches the
+// query against the host permission's path would block the request before it
+// leaves (a TypeError, no HTTP status): then the plain URL, which is granted.
+async function fetchUsage(orgId) {
+  const url = `${API_BASE}/organizations/${orgId}/usage`;
+  try {
+    return await fetchClaudeJson(`${url}?pace=1`);
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    return fetchClaudeJson(url);
+  }
+}
+
 async function fetchClaudeJson(url) {
   const response = await fetch(url, {
     method: 'GET',
@@ -960,6 +974,8 @@ function mapApiUsageToStoredShape(usage, plan) {
     sonnet:  storedBucket(sonnet),
     design:  storedBucket(usage?.seven_day_omelette),
     extra: mapExtraUsage(usage?.extra_usage),
+    weeklyPace: mapWeeklyPace(usage?.pace),
+    products: mapProducts(usage?.seven_day_breakdown),
   };
   data.meta = { ready: data.session.percentage !== null || data.weekly.percentage !== null, noSession };
   return data;
@@ -971,6 +987,7 @@ function mapApiUsageToStoredShape(usage, plan) {
 function storedBucket(bucket, emptyLabel = 'Not yet used') {
   return {
     percentage: normalizePct(bucket?.utilization),
+    precise: normalizePct(bucket?.utilization_precise),
     resetTime: parseApiTime(bucket?.resets_at),
     label: bucket?.resets_at ? null : emptyLabel,
   };
@@ -987,7 +1004,7 @@ function mapLimitsArray(limits) {
   if (!Array.isArray(limits)) return out;
   for (const limit of limits) {
     if (!limit || typeof limit !== 'object') continue;
-    const entry = { utilization: limit.percent, resets_at: limit.resets_at ?? null };
+    const entry = { utilization: limit.percent, utilization_precise: limit.percent_precise, resets_at: limit.resets_at ?? null };
     if (limit.kind === 'session') {
       out.session = entry;
     } else if (limit.kind === 'weekly_all') {
@@ -1000,6 +1017,24 @@ function mapLimitsArray(limits) {
     }
   }
   return out;
+}
+
+// claude.ai's own projection for the weekly limit of all models: "on_track", or
+// "heads_up" with the time it runs out. Any other state is left to our forecast.
+function mapWeeklyPace(pace) {
+  if (pace?.state === 'on_track') return { state: 'on_track', runsOutAt: null };
+  const runsOutAt = parseApiTime(pace?.runs_out_at);
+  return pace?.state === 'heads_up' && runsOutAt ? { state: 'heads_up', runsOutAt } : null;
+}
+
+// This week's usage by product, as the official usage page lists it: `percent`
+// is the product's share of what was used, `percent_of_limit` its share of the
+// weekly limit.
+function mapProducts(breakdown) {
+  if (!Array.isArray(breakdown?.rows)) return null;
+  return breakdown.rows.map(row => ({
+    key: row?.key, name: row?.display_name, share: row?.percent, ofLimit: row?.percent_of_limit,
+  }));
 }
 
 // Prefer the limits-array entry (it is what the official usage page shows) and
@@ -1455,6 +1490,7 @@ async function buildHistorySample(data) {
   for (const key of HISTORY_BUCKETS) {
     buckets[key] = {
       pct: data?.[key]?.percentage ?? null,
+      precise: data?.[key]?.precise ?? null,
       reset: data?.[key]?.resetTime ?? null,
     };
   }
@@ -1517,10 +1553,12 @@ async function pruneStoredHistory() {
 // ── Pace forecast ─────────────────────────────────────────────────────────
 // "At this pace: limit at ~16:40". The rise over the last hour (session) or day
 // (weekly) of stored samples, projected to 100%, shown only when it lands
-// before the reset. Samples are whole percentages at most every 10 minutes, so
-// a minimum span and a minimum rise keep one rounding step from reading as a
-// pace. Free without the bar has no history and stays without a forecast.
-const FORECAST_MIN_RISE = 3;  // points
+// before the reset. Samples come at most every 10 minutes, so a minimum span
+// and a minimum rise keep one rounding step from reading as a pace; readings
+// with a decimal need half the rise. For the week, claude.ai's own projection
+// goes first when it sends one. Free without the bar has no history and stays without a forecast.
+const FORECAST_MIN_RISE = 3;            // points, between whole percentages
+const FORECAST_MIN_RISE_PRECISE = 1.5; // points, between readings with a decimal
 const FORECAST_SPANS = {
   session: { span: 60 * 60 * 1000,      minSpan: 30 * 60 * 1000 },
   weekly:  { span: 24 * 60 * 60 * 1000, minSpan: 6 * 60 * 60 * 1000 },
@@ -1535,8 +1573,21 @@ async function updateForecast(data) {
   for (const [key, { span, minSpan }] of Object.entries(FORECAST_SPANS)) {
     forecast[key] = windowForecast(key, data, history, now, span, minSpan, stored.historyCutAt);
   }
+  const official = officialForecast(data);
+  if (official) forecast.weekly = official;
   await chrome.storage.local.set({ forecast });
   return forecast;
+}
+
+// { onTrack, reset } or { eta, reset }; null without a usable projection.
+function officialForecast(data) {
+  const pace = data?.weeklyPace;
+  const pct = badgePct(data, 'weekly');
+  const reset = Number(data?.weekly?.resetTime);
+  if (!pace || pct === null || pct >= 100 || !(reset > Date.now())) return null;
+  if (pace.state === 'on_track') return { onTrack: true, reset, official: true };
+  if (!(pace.runsOutAt > Date.now()) || pace.runsOutAt >= reset) return null;
+  return { eta: pace.runsOutAt, reset, official: true };
 }
 
 function windowForecast(key, data, history, now, span, minSpan, cutAt) {
@@ -1553,9 +1604,13 @@ function windowForecast(key, data, history, now, span, minSpan, cutAt) {
     if (!first || sample.t < first.t) first = sample;
   }
   if (!first || now - first.t < minSpan) return null;
-  const rise = cur - first.buckets[key].pct;
-  if (rise < FORECAST_MIN_RISE) return null;
-  const eta = now + (100 - cur) * (now - first.t) / rise;
+  // Both ends with a decimal, or both whole: mixing them would invent a rise.
+  const start = first.buckets[key];
+  const precise = Number.isFinite(data[key].precise) && Number.isFinite(start.precise);
+  const end = precise ? data[key].precise : cur;
+  const rise = end - (precise ? start.precise : start.pct);
+  if (rise < (precise ? FORECAST_MIN_RISE_PRECISE : FORECAST_MIN_RISE)) return null;
+  const eta = now + (100 - end) * (now - first.t) / rise;
   if (eta >= reset) return null;
   return { eta: Math.round(eta), reset };
 }
@@ -1613,6 +1668,8 @@ function sanitizeUsageData(data) {
     extra: sanitizeExtra(data.extra),
     prepaidBalance: sanitizePrepaid(data.prepaidBalance),
     routine: sanitizeRoutine(data.routine),
+    weeklyPace: data.weeklyPace ?? null,
+    products: sanitizeProducts(data.products),
     meta: {
       ready: Boolean(data.meta?.ready),
       noSession: Boolean(data.meta?.noSession),
@@ -1626,14 +1683,27 @@ function sanitizeUsageData(data) {
   return clone;
 }
 
-// Keeps only the three stored fields of a bucket (the stream's raw utilization
+// Keeps only the stored fields of a bucket (the stream's raw utilization
 // goes here) and drops a percentage that isn't a usable number.
 function sanitizeBucket(bucket) {
   return {
     percentage: normalizePct(bucket?.percentage),
+    precise: normalizePct(bucket?.precise),
     resetTime: bucket?.resetTime ?? null,
     label: bucket?.label ?? null,
   };
+}
+
+// Products with no use this week are dropped, and no products means no card.
+function sanitizeProducts(products) {
+  if (!Array.isArray(products)) return null;
+  const rows = [];
+  for (const product of products) {
+    const share = normalizePct(product?.share);
+    if (!share || typeof product.key !== 'string' || typeof product.name !== 'string') continue;
+    rows.push({ key: product.key, name: product.name.slice(0, 40), share, ofLimit: normalizePct(product.ofLimit) });
+  }
+  return rows.length ? rows.sort((a, b) => b.share - a.share) : null;
 }
 
 function sanitizeRoutine(routine) {
@@ -1750,7 +1820,7 @@ async function updateBadge(data) {
   const weeklyLeads = mode === 'auto' && Boolean(weekly && weekly.pct >= (weeklyFrom ?? warnAt) && weekly.pct > (pct ?? -1));
   if (weeklyLeads) showWeekly = true;
   if (!weekly) showWeekly = false;
-  chrome.action.setTitle({ title: badgeTitle(data, pct, weekly, pace, weeklyLeads || (mode === 'weekly' && showWeekly), weeklyPaceLine(weekly), weeklyLeads && pct !== null) });
+  chrome.action.setTitle({ title: badgeTitle(data, pct, weekly, pace, weeklyLeads || (mode === 'weekly' && showWeekly), weeklyOutlookLine(forecast, weekly) ?? weeklyPaceLine(weekly), weeklyLeads && pct !== null) });
   drawIconRing(ring ? weekly : null);
   syncBadgeTurnAlarm(mode);
 
@@ -1854,6 +1924,16 @@ function weeklyPaceLine(weekly) {
   if (!(even >= PACE_FROM)) return null;
   const by = Math.round(even);
   return msg(weekly.pct > by ? 'paceAhead' : 'paceWithin', by);
+}
+
+// claude.ai's projection is about the limit of all models only, so it says
+// nothing under a per-model cap.
+function weeklyOutlookLine(forecast, weekly) {
+  const f = forecast?.weekly;
+  if (weekly?.label !== 'nbWeekly' || !f?.official || !(forecast.at > Date.now() - FORECAST_MAX_AGE_MS)) return null;
+  if (!(Math.abs(f.reset - Number(weekly.resetTime)) <= SAME_WINDOW_MS)) return null;
+  if (f.onTrack) return msg('weekOnTrack');
+  return f.eta > Date.now() ? msg('forecastAt', formatClock(f.eta)) : null;
 }
 
 // One line per window, then the name. The session reset is a countdown; the
