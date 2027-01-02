@@ -431,10 +431,10 @@
     "message": "Mostrar una barra de uso sobre el cuadro de chat"
   },
   "optBarHint": {
-    "message": "Desactiva la barra aquí o con la ✕ de su extremo derecho. Al actualizarla después de cada respuesta se extraen solo las cifras de uso que Claude adjunta; tus mensajes nunca se guardan ni se envían. Sin eso, la barra sigue las lecturas habituales. En el plan Free las respuestas son la única fuente de tus límites, así que las dos opciones van juntas."
+    "message": "Desactiva la barra aquí o con la ✕ de su extremo derecho. Se actualiza después de cada respuesta sin leerla. La segunda opción extrae las cifras de uso que Claude adjunta a cada respuesta; tus mensajes nunca se guardan ni se envían. En el plan Free es la única fuente de tus límites, así que van juntas; en los planes de pago añade la estimación de mensajes restantes."
   },
   "optBarReader": {
-    "message": "Actualizarla después de cada respuesta"
+    "message": "Leer las cifras de cada respuesta"
   },
   "optHistory": {
     "message": "Historial"

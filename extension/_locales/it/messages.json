@@ -431,10 +431,10 @@
     "message": "Mostra una barra di utilizzo sopra la casella di chat"
   },
   "optBarHint": {
-    "message": "Disattiva la barra qui o con la ✕ alla sua estremità destra. L'aggiornamento dopo ogni risposta estrae solo i dati di utilizzo che Claude vi allega; i tuoi messaggi non vengono mai salvati né inviati. Senza questa opzione la barra segue le letture abituali. Nel piano Free le risposte sono l'unica fonte dei tuoi limiti, quindi le due opzioni vanno insieme."
+    "message": "Disattiva la barra qui o con la ✕ alla sua estremità destra. Si aggiorna dopo ogni risposta senza leggerla. La seconda opzione estrae i dati di utilizzo che Claude allega a ogni risposta; i tuoi messaggi non vengono mai salvati né inviati. Nel piano Free è l'unica fonte dei tuoi limiti, quindi le due opzioni vanno insieme; nei piani a pagamento aggiunge la stima dei messaggi rimasti."
   },
   "optBarReader": {
-    "message": "Aggiornala dopo ogni risposta"
+    "message": "Leggi i dati di ogni risposta"
   },
   "optHistory": {
     "message": "Cronologia"

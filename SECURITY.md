@@ -95,10 +95,12 @@ only while its setting is on, and only on `claude.ai`:
 - `page/bar.js` (**Show a usage bar above the chat box**; on by default in new
   Chrome and Edge installs since 1.29, off until a click in Firefox and on the
   Free plan) draws the usage strip above the chat box from data the extension
-  already stored. It does not read replies. It makes no requests. On `claude.ai/code` it
+  already stored. It does not read replies. To ask for a new reading when one
+  ends, it checks the addresses of the requests the page finished and whether
+  the page is still changing, never what changed. It makes no requests. On `claude.ai/code` it
   keeps a yes/no flag in local storage (no URL, never sent), which the popup
   reads for a one-time notice on Windows.
-- `page/stream.js` (**Update it after each reply**; never on by default) runs in
+- `page/stream.js` (**Read the figures in each reply**; never on by default) runs in
   the page's own world and reads the limits Claude
   attaches to each reply: the `message_limit` event of the chat completion
   stream, or the limit frame of the newer `StreamTimeline` stream (binary
@@ -126,7 +128,7 @@ There are no `web_accessible_resources` and no `externally_connectable`.
 
 | Reads (via your session)                             | Does not read                                              |
 | ---------------------------------------------------- | --------------------------------------------------------- |
-| Session (5-hour) usage %                             | Your chats, projects, or files (with **Update it after each reply** on, replies are scanned only for the usage event, see above) |
+| Session (5-hour) usage %                             | Your chats, projects, or files (with **Read the figures in each reply** on, replies are scanned only for the usage event, see above) |
 | Weekly usage % (all models + per-model sub-caps)     | Organization members / member list                        |
 | Daily routine-run count                              | Billing management or payment methods                     |
 | Extra-usage credit spend + prepaid balance           | API key management (a different domain, see threat model)  |

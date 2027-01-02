@@ -153,8 +153,8 @@ function saveBadgeSettings(e) {
 [badgeModeEl, weeklyFromEl, iconRingEl].forEach(el => el.addEventListener('change', saveBadgeSettings));
 
 // ─── On-page bar ─────────────────────────────────────────────────────────────
-// Two boxes, one `pageBar` key: the bar, and the reader that updates it from
-// each reply. In Firefox both permissions are optional and requested here, from
+// Two boxes, one `pageBar` key: the bar, and the reader that takes
+// the figures out of each reply. In Firefox both permissions are optional and requested here, from
 // the click; turning the bar off gives `scripting` back instead of just hiding
 // it. In Chrome and Edge `scripting` is required and the request resolves at once.
 
