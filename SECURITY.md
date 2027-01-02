@@ -80,20 +80,26 @@ right-hand column is what the code does, not what the browser allows. See the
 for what that means and how to check it.
 
 There is **no** `cookies`, `tabs`, `webRequest` or `<all_urls>` permission.
-`notifications` and `scripting` are **optional**: neither is granted at install,
-and each is requested only from a click on one of the extension's own pages:
-Settings, the welcome page opened once at install, or a notice in the popup.
+`notifications` is **optional**: it is not granted at install, and it is requested
+only from a click on one of the extension's own pages: Settings, the welcome page
+opened once at install, or a notice in the popup.
+`scripting` is required in Chrome and Edge since 1.29, so the on-page bar can be on
+from the start. It has no install warning of its own and reaches no site beyond
+`claude.ai`. In Firefox it is still optional and requested from a click.
 Host access to `https://claude.ai/*` is declared optional too, but in Chrome the
 required API hosts above already grant it at install.
 
-By default there are **no content scripts**. They exist only while the optional
-on-page bar is turned on, and then only on `claude.ai`:
+The manifest declares **no content scripts**. Two are registered at runtime, each
+only while its setting is on, and only on `claude.ai`:
 
-- `page/bar.js` draws the usage strip above the chat box from data the
-  extension already stored. It makes no requests. On `claude.ai/code` it
+- `page/bar.js` (**Show a usage bar above the chat box**; on by default in new
+  Chrome and Edge installs since 1.29, off until a click in Firefox and on the
+  Free plan) draws the usage strip above the chat box from data the extension
+  already stored. It does not read replies. It makes no requests. On `claude.ai/code` it
   keeps a yes/no flag in local storage (no URL, never sent), which the popup
   reads for a one-time notice on Windows.
-- `page/stream.js` runs in the page's own world and reads the limits Claude
+- `page/stream.js` (**Update it after each reply**; never on by default) runs in
+  the page's own world and reads the limits Claude
   attaches to each reply: the `message_limit` event of the chat completion
   stream, or the limit frame of the newer `StreamTimeline` stream (binary
   Connect frames). It extracts only the limit fields (utilization and reset of
@@ -108,8 +114,9 @@ on-page bar is turned on, and then only on `claude.ai`:
   being parsed, kept or passed on. Reading stops at 8 MB per response. On the
   Free plan these figures are the only place Claude reports limits.
 
-Turning the bar off unregisters both scripts and gives `scripting` back. In
-Chrome, access to `claude.ai` stays, because the required API hosts already
+Turning the bar off, in Settings or with its ✕, unregisters both scripts; in
+Firefox it also gives `scripting` back. Updating from an older version keeps the
+choice each user had made. In Chrome, access to `claude.ai` stays, because the required API hosts already
 grant it; Chrome refuses to remove it ("You cannot remove required
 permissions"). Up to 1.20.2, turning the bar off left `scripting` granted;
 the update to 1.21.0 gives it back when the bar is off.
@@ -119,7 +126,7 @@ There are no `web_accessible_resources` and no `externally_connectable`.
 
 | Reads (via your session)                             | Does not read                                              |
 | ---------------------------------------------------- | --------------------------------------------------------- |
-| Session (5-hour) usage %                             | Your chats, projects, or files (the optional bar scans replies only for the usage event, see above) |
+| Session (5-hour) usage %                             | Your chats, projects, or files (with **Update it after each reply** on, replies are scanned only for the usage event, see above) |
 | Weekly usage % (all models + per-model sub-caps)     | Organization members / member list                        |
 | Daily routine-run count                              | Billing management or payment methods                     |
 | Extra-usage credit spend + prepaid balance           | API key management (a different domain, see threat model)  |
@@ -260,11 +267,11 @@ readable body.)
   Inside `claude.ai` it is not a barrier, since some permissions can be added
   in an update without a prompt.
 
-**With the on-page bar on**, the extension also holds `scripting` and runs two
-scripts on `claude.ai` pages. A compromised build could then read and change
-those pages as well, including your chats as they are shown on screen. The bar
-is off by default, and turning it off unregisters the scripts and gives
-`scripting` back.
+**With `scripting`** (required in Chrome and Edge since 1.29, optional in Firefox)
+the extension can run its packaged scripts on `claude.ai` pages. A compromised
+build could then read and change those pages as well, including your chats as they
+are shown on screen. Turning the bar off unregisters the scripts, but in Chrome
+and Edge the permission stays.
 
 **What a compromised build could do without any prompt:** read what your
 `claude.ai` session can read (account details, conversations, projects,

@@ -135,8 +135,6 @@
         fetchFailures: s.fetchFailures || null,
         enabled: s.pageBar?.enabled !== false,
         reader: s.pageBar?.reader !== false,
-        // Installs from 1.29 on; before, the bar was always the user's own click.
-        canHide: typeof s.pageBar?.reader === 'boolean',
         forecast: s.forecast || null,
         msgLeft: s.msgLeft || null,
         streamMiss: s.streamMiss || null,
@@ -774,7 +772,7 @@
     if (cap) [...bar.querySelectorAll('.seg')].pop().after(segment(cap.label, cap.b, { compact: pill }));
     if (pill) bar.append(closeButton(msg('barPillHide'), () => { pillClosed = true; unmount(); }));
     // Not next to the review line, which ends in a ✕ of its own.
-    else if (state.canHide && !bar.querySelector('.review')) bar.append(closeButton(msg('barHide'), () => setEnabled(false)));
+    else if (!bar.querySelector('.review')) bar.append(closeButton(msg('barHide'), () => setEnabled(false)));
     const style = el('style', null, STYLE);
     root.replaceChildren(style, bar);
     fitClocks(bar);
