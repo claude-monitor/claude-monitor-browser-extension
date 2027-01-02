@@ -866,6 +866,9 @@
   "productsWeek": {
     "message": "今週の製品別使用量"
   },
+  "productsMenu": {
+    "message": "製品別"
+  },
   "productChats": {
     "message": "チャット"
   },

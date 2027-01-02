@@ -866,6 +866,9 @@
   "productsWeek": {
     "message": "이번 주 제품별 사용량"
   },
+  "productsMenu": {
+    "message": "제품별"
+  },
   "productChats": {
     "message": "채팅"
   },

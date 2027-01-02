@@ -866,6 +866,9 @@
   "productsWeek": {
     "message": "Cette semaine par produit"
   },
+  "productsMenu": {
+    "message": "Par produit"
+  },
   "productChats": {
     "message": "Discussions"
   },
