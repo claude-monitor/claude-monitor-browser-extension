@@ -34,6 +34,8 @@ const EXTRAS_FORCED_GAP_MS = 60 * 1000;
 // An automatic refresh (popup opened, bar or welcome page loaded) is skipped
 // within this long of the last forced one. A click on refresh never is.
 const AUTO_REFRESH_GAP_MS  = 60 * 1000;
+// A reply ended (page/bar.js): skipped when a reading is this recent.
+const REPLY_REFRESH_GAP_MS = 3 * 1000;
 
 const WHATS_NEW_VERSIONS = ['1.21.0']; // Must match the keys of WHATS_NEW in popup.js.
 
@@ -106,7 +108,8 @@ async function revokeUnusedScripting() {
 // reply (page/stream.js). `pageBar` holds both: { enabled, reader }.
 //
 // Chrome and Edge, new installs (1.29): the bar is on from the start and the
-// reader is off, so nothing looks at replies until the user asks for it. That
+// reader is off, so nothing looks at replies until the user asks for it; the bar
+// still gets a reading after each one (page/bar.js notices that it ended). That
 // needs `scripting` as a required permission. It carries no warning of its own
 // and claude.ai was already granted, so the update asks for nothing; one that
 // did would disable the extension for everyone until they re-accept.
@@ -552,7 +555,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type === 'REFRESH') {
-    requestRefresh(msg.source === 'auto' ? 'auto' : 'manual')
+    requestRefresh(msg.source === 'auto' || msg.source === 'reply' ? msg.source : 'manual')
       .then((result) => sendResponse({ ok: true, ...result }))
       .catch((error) => sendResponse({ ok: false, reason: String(error?.message || error) }));
     return true;
@@ -601,8 +604,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 // and waiting out the remaining skipped ticks would keep data stale. 'auto'
 // (popup opened, bar or welcome page loaded) is skipped within a minute of the
 // last forced refresh, so opening the popup repeatedly doesn't hammer claude.ai.
+// 'reply' (the bar, once a reply ended) is a regular read: it respects the
+// backoff and gives way to a reading just taken, by another tab or the timer.
 async function requestRefresh(source) {
   const now = Date.now();
+  if (source === 'reply') {
+    const { claudeUsage } = await chrome.storage.local.get('claudeUsage');
+    const since = now - Number(claudeUsage?.lastUpdated);
+    if (since >= 0 && since < REPLY_REFRESH_GAP_MS) return { refreshed: false, reason: 'throttled' };
+    return refreshUsage();
+  }
   if (source === 'auto') {
     const { forcedRefreshAt } = await chrome.storage.local.get('forcedRefreshAt');
     const since = now - Number(forcedRefreshAt);

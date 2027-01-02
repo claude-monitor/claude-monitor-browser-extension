@@ -3,7 +3,7 @@
 // ✕ and Settings turn it off. Shows the session and weekly limits in a slim strip
 // right above claude.ai's chat box (and Claude Code's prompt box), so the
 // numbers are in view while you type. It renders what the background already
-// stored (no requests of its own) and, when the user turned the reply reader
+// stored (no requests of its own), asks for a new reading when a reply ends and, when the user turned the reply reader
 // on, relays the limits page/stream.js reads from each reply. Everything lives in a closed shadow root,
 // so claude.ai's styles can't leak in and ours can't leak out.
 
@@ -214,6 +214,9 @@
 
   function retire() {
     observer.disconnect();
+    replyChanges.disconnect();
+    requests?.disconnect();
+    clearTimeout(replyTimer);
     clearInterval(ticker);
     clearTimeout(pillTimer);
     unmount();
@@ -349,6 +352,75 @@
     health = { anchored, mode: how, page, at: Date.now() };
     store({ barHealth: health });
   }
+
+  // ── A reading after each reply, without reading the reply ─────────────────
+  // For who has the bar without the reply reader. The browser lists the
+  // requests a page finished, address only: one of these means a message went
+  // out (or a chat was opened). From there the conversation changing, whatever
+  // it changes to, means a reply is being written; once it is still, the usage
+  // has moved and the background reads it again. No content is looked at: the
+  // mutation records are used for where they happened, never for what.
+  const REPLY_PATH = /^\/api\/organizations\/[^/]+\/chat_conversations\/[^/]+\/(?:retry_)?completion$|^\/claudeai-rpc\/[\w.]*ConversationService\/(?:StreamTimeline|PerformAction)$/;
+  const REPLY_QUIET_MS = 4 * 1000;
+  const REPLY_ASK_GAP_MS = 20 * 1000;
+  const REPLY_MAX_WAIT_MS = 60 * 1000;       // a long reply still updates on the way
+  const REPLY_WATCH_MS = 10 * 60 * 1000;     // after the last of those requests
+  const REPLY_RUN_MS = 2 * 1000;             // shorter bursts are menus and tooltips
+  let replyUntil = 0;
+  let replyTimer = null;
+  let replyPendingSince = 0;
+  let replyAskedAt = 0;
+  let runFrom = 0;
+  let runLast = 0;
+
+  function asksAfterReply() {
+    return state.enabled && !state.reader && Boolean(state.usage) && state.plan?.label !== 'Free';
+  }
+
+  function askAfterReply() {
+    replyTimer = null;
+    replyPendingSince = 0;
+    runFrom = 0;
+    if (!alive() || !asksAfterReply()) return;
+    replyAskedAt = Date.now();
+    send({ type: 'REFRESH', source: 'reply' });
+  }
+
+  function armReplyAsk() {
+    const now = Date.now();
+    if (!replyPendingSince) replyPendingSince = now;
+    const at = Math.max(Math.min(now + REPLY_QUIET_MS, replyPendingSince + REPLY_MAX_WAIT_MS), replyAskedAt + REPLY_ASK_GAP_MS);
+    clearTimeout(replyTimer);
+    replyTimer = setTimeout(askAfterReply, Math.max(0, at - now));
+  }
+
+  const replyChanges = new MutationObserver((records) => {
+    const now = Date.now();
+    if (now > replyUntil) { replyChanges.disconnect(); return; }
+    // Typing the next message changes the page too.
+    if (anchored && records.every(r => anchored.contains(r.target))) return;
+    if (!runFrom || now - runLast > REPLY_RUN_MS) runFrom = now;
+    runLast = now;
+    if (replyPendingSince || now - runFrom >= REPLY_RUN_MS) armReplyAsk();
+  });
+
+  let requests = null;
+  try {
+    requests = new PerformanceObserver((list) => {
+      if (!asksAfterReply()) return;
+      const sent = list.getEntries().some((entry) => {
+        try {
+          const url = new URL(entry.name);
+          return url.origin === location.origin && REPLY_PATH.test(url.pathname);
+        } catch { return false; }
+      });
+      if (!sent) return;
+      replyUntil = Date.now() + REPLY_WATCH_MS;
+      replyChanges.observe(document.body, { childList: true, characterData: true, subtree: true });
+      armReplyAsk();
+    });
+    requests.observe({ type: 'resource' });
+  } catch { /* not supported: the regular readings still come */ }
 
   let scheduled = false;
   const observer = new MutationObserver(() => {

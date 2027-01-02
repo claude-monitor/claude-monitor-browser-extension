@@ -431,10 +431,10 @@
     "message": "Nutzungsleiste über dem Chatfeld anzeigen"
   },
   "optBarHint": {
-    "message": "Schalte die Leiste hier oder mit dem ✕ an ihrem rechten Ende aus. Beim Aktualisieren nach jeder Antwort werden nur die Nutzungswerte ausgelesen, die Claude ihr beifügt; deine Nachrichten werden nie gespeichert oder gesendet. Ohne diese Option folgt die Leiste den regulären Messungen. Im Free-Plan sind die Antworten die einzige Quelle deiner Limits, daher gehört dort beides zusammen."
+    "message": "Schalte die Leiste hier oder mit dem ✕ an ihrem rechten Ende aus. Sie aktualisiert sich nach jeder Antwort, ohne sie zu lesen. Die zweite Option liest die Nutzungswerte aus, die Claude jeder Antwort beifügt; deine Nachrichten werden nie gespeichert oder gesendet. Im Free-Plan ist das die einzige Quelle deiner Limits, daher gehört dort beides zusammen; in Bezahlplänen kommt die Schätzung der verbleibenden Nachrichten hinzu."
   },
   "optBarReader": {
-    "message": "Nach jeder Antwort aktualisieren"
+    "message": "Werte aus jeder Antwort auslesen"
   },
   "optHistory": {
     "message": "Verlauf"

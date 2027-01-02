@@ -431,10 +431,10 @@
     "message": "Afficher une barre d'utilisation au-dessus de la zone de chat"
   },
   "optBarHint": {
-    "message": "Désactivez la barre ici ou avec le ✕ à son extrémité droite. La mise à jour après chaque réponse extrait uniquement les chiffres d'utilisation que Claude y joint ; vos messages ne sont jamais enregistrés ni envoyés. Sans cette option, la barre suit les relevés habituels. Avec le forfait Free, les réponses sont la seule source de vos limites : les deux options vont donc ensemble."
+    "message": "Désactivez la barre ici ou avec le ✕ à son extrémité droite. Elle se met à jour après chaque réponse sans la lire. La seconde option extrait les chiffres d'utilisation que Claude joint à chaque réponse ; vos messages ne sont jamais enregistrés ni envoyés. Avec le forfait Free, c'est la seule source de vos limites : les deux options vont donc ensemble ; avec les forfaits payants, elle ajoute l'estimation des messages restants."
   },
   "optBarReader": {
-    "message": "La mettre à jour après chaque réponse"
+    "message": "Lire les chiffres de chaque réponse"
   },
   "optHistory": {
     "message": "Historique"
