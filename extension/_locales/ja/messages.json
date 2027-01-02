@@ -856,5 +856,28 @@
   },
   "optBadgeHint": {
     "message": "「自動」は、週間上限がこの値に達してセッションより高くなるまでセッションを表示し、その後は週間上限を赤で W81 のように表示します。「交互に」は 30 秒ごとに切り替わります。バーを使うと、数字が何を表示していても週間上限が見えます。"
+  },
+  "weekOnTrack": {
+    "message": "このペースならリセットまで持ちます"
+  },
+  "claudeProjection": {
+    "message": "Claude による週間上限の予測"
+  },
+  "productsWeek": {
+    "message": "今週の製品別使用量"
+  },
+  "productChats": {
+    "message": "チャット"
+  },
+  "productOther": {
+    "message": "その他"
+  },
+  "productOfLimit": {
+    "message": "週間上限の $P1$%",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

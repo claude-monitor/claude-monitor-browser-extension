@@ -856,5 +856,28 @@
   },
   "optBadgeHint": {
     "message": "“自动”会显示会话，直到某项每周限制达到这个数值且高于会话，之后以红色显示每周限制，例如 W81。“轮流显示”每 30 秒切换一次。开启横条后，无论数字显示什么，都能看到每周限制。"
+  },
+  "weekOnTrack": {
+    "message": "按当前速度可用到重置"
+  },
+  "claudeProjection": {
+    "message": "Claude 对每周限制的预测"
+  },
+  "productsWeek": {
+    "message": "本周各产品用量"
+  },
+  "productChats": {
+    "message": "聊天"
+  },
+  "productOther": {
+    "message": "其他"
+  },
+  "productOfLimit": {
+    "message": "每周限制的 $P1$%",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }
