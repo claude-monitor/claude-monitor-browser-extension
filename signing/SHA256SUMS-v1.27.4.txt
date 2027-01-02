@@ -1,0 +1,2 @@
+28366fd5649f19948acd3fc8600ffb4ee4ea2b630eb966fe4425e9d8090d69f8  claude-usage-monitor-chrome-v1.27.4.zip
+bc1e93670c7bceab4728d8e8791a5d33b45798faa2e5e9edbfd09ca4e5ee9b74  claude-usage-monitor-firefox-v1.27.4.zip
