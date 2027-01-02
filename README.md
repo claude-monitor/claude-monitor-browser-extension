@@ -16,13 +16,13 @@ Manifest V3, MIT licensed, unminified: all code in this repo is exactly what run
 
 ## On claude.ai, and on the Free plan
 
-Turn on the optional usage bar (one click on the welcome page that opens at install, or later from the popup or Settings) and your session and weekly limits sit right above claude.ai's chat box, in chats, projects and Claude Code on the web, so you see them while you type. When a per-model weekly cap (Fable 5, Opus, Sonnet or Claude Design) reaches your warning threshold and is fuller than the weekly limit, the bar shows that cap too, since it is the one that cuts that model off. If the bar can't find the chat box, it shows as a small pill in the bottom-right corner instead.
+Your session and weekly limits sit right above claude.ai's chat box, in chats, projects and Claude Code on the web, so you see them while you type. In Chrome and Edge the bar is on from the start in new installs since 1.29; in Firefox, on the Free plan and in older installs it takes one click on the welcome page, in the popup or in Settings. To turn it off, click the ✕ at its right end or clear **Show a usage bar above the chat box** in Settings. When a per-model weekly cap (Fable 5, Opus, Sonnet or Claude Design) reaches your warning threshold and is fuller than the weekly limit, the bar shows that cap too, since it is the one that cuts that model off. If the bar can't find the chat box, it shows as a small pill in the bottom-right corner instead.
 
 ![The usage bar above claude.ai's chat box, showing session and weekly usage with reset times](docs/screenshots/on-page-bar.png)
 
-It also covers the Free plan. Since August 2026 claude.ai shows no usage limits to Free accounts, and its usage endpoint returns every field empty for them. Each chat reply still carries the 5-hour and 7-day figures, so with the bar on, the extension reads them from the reply and the popup, badge and alerts work on Free as well. More in the [Free plan guide](https://claude-monitor.com/claude-free-plan-usage).
+It also covers the Free plan. Since August 2026 claude.ai shows no usage limits to Free accounts, and its usage endpoint returns every field empty for them. Each chat reply still carries the 5-hour and 7-day figures, so once you turn the bar on, the extension reads them from the reply and the popup, badge and alerts work on Free as well. More in the [Free plan guide](https://claude-monitor.com/claude-free-plan-usage).
 
-The bar is off by default. Turning it on requests `scripting` and access to `claude.ai` pages as optional permissions; turning it off unregisters the scripts and gives `scripting` back. In Chrome, access to `claude.ai` itself stays granted, because Chrome already counts the required API permissions as access to the whole site (see [SECURITY.md](SECURITY.md)).
+On its own, the bar shows what the extension already read and never looks at a reply. Reading the figures attached to each reply is a second setting, **Update it after each reply**, off in new installs until you turn it on; the Free plan needs it, so there the two turn on together. In Chrome and Edge `scripting` is a required permission since 1.29: it adds no warning and no other site. In Firefox it is still optional, along with access to `claude.ai` pages, and turning the bar off gives `scripting` back. In Chrome, access to `claude.ai` itself stays granted, because Chrome already counts the required API permissions as access to the whole site (see [SECURITY.md](SECURITY.md)).
 
 It displays your usage buckets:
 
@@ -65,7 +65,7 @@ The extension refreshes usage through Claude.ai's internal authenticated API.
 ## Features
 
 - Toolbar badge showing the current session percentage: green under 50%, yellow 50 to 80%, red above 80%. When a weekly limit or per-model cap has reached your alert threshold and is fuller than the session, the badge shows that one instead, in red with a W prefix (e.g. `W95`). Hover the icon for both windows and when each resets.
-- Optional usage bar above the claude.ai chat box, following Claude's light or dark theme, with the per-model cap closest to its limit added once it reaches your warning threshold.
+- Usage bar above the claude.ai chat box, with a ✕ to turn it off, following Claude's light or dark theme, with the per-model cap closest to its limit added once it reaches your warning threshold.
 - Free plan support through the usage bar.
 - Popup with current session and weekly usage cards.
 - Per-model weekly sub-limit cards (Fable, Opus, Sonnet and Claude Design), offered on paid plans.
@@ -73,7 +73,7 @@ The extension refreshes usage through Claude.ai's internal authenticated API.
 - Desktop notifications at 80% and 95%, with configurable thresholds, and one when a session, weekly limit or per-model cap that crossed the warning threshold resets.
 - Pace forecast: when your session (or week) is filling fast enough to hit the limit before it resets, the popup, the bar and the toolbar tooltip show roughly when. For the week, Claude's own projection is used when it sends one, and the popup also says when you are on track to last until the reset.
 - Pace marker: a tick on the session and weekly bars (and rings) marks where an even pace to the reset would be by now, so a fill past it means the window is going faster than it lasts. Well past it, the card says so. Turn it off under **Pace marker** in the view menu.
-- Estimated messages left in the session, from the usage figures of your last replies (with the bar on).
+- Estimated messages left in the session, from the usage figures of your last replies (with **Update it after each reply** on).
 - Organization picker in the popup header for accounts with more than one Claude organization.
 - **Display options** menu in the popup: a **Metrics** section to show/hide optional cards (per-model weekly limits, daily routine runs, usage by product and extra credits, with Select all / Deselect all), a **Design** section for the four layouts, the trend line and the pace marker, and a **Theme** section with six color palettes; your choices are remembered.
 - Daily routine-runs card (`used / limit`), shown only on plans that include routine runs.
@@ -141,17 +141,17 @@ For a permanent install, use the published add-on at <https://addons.mozilla.org
 - `extension/popup.html`: popup markup.
 - `extension/popup.css`: popup styling.
 - `extension/popup.js`: popup rendering, sparklines and their hover readout, manual refresh flow, and storage listeners.
-- `extension/options.html` and `extension/options.js`: settings page with notification thresholds, the usage-bar toggle, history retention, export and clear.
-- `extension/page/bar.js`: the optional usage bar on claude.ai (isolated world, closed shadow root, no network requests).
+- `extension/options.html` and `extension/options.js`: settings page with notification thresholds, the usage-bar toggles, history retention, export and clear.
+- `extension/page/bar.js`: the usage bar on claude.ai (isolated world, closed shadow root, no network requests).
 - `extension/_locales/`: translated strings (`messages.json`) for the ten supported languages (the other folders carry only the store name and description).
 - `extension/page/stream.js`: the optional page-world reader for the limits attached to each reply (the `message_limit` event of chat completion streams and the limit frame of `StreamTimeline` streams); it extracts only the limit fields and never stores or sends anything else.
-- `extension/welcome.html`, `extension/welcome.js` and `extension/welcome.css`: the packaged welcome page opened once at install (sign-in check, the bar in one click, pinning, alerts).
+- `extension/welcome.html`, `extension/welcome.js` and `extension/welcome.css`: the packaged welcome page opened once at install (sign-in check, the bar and how to turn it off, pinning, alerts).
 
 ## Privacy
 
 - All data is stored locally on your device via `chrome.storage.local`, including the usage history: no account, no server, no sync.
 - No analytics, no telemetry, no third parties.
-- The extension never stores or sends your prompts, Claude's replies, projects or files. With the optional usage bar on, it scans each reply only for the usage figures attached to it.
+- The extension never stores or sends your prompts, Claude's replies, projects or files. Only with **Update it after each reply** on (Settings) does it scan each reply, and only for the usage figures attached to it.
 - Uninstalling opens an optional one-question survey on claude-monitor.com. The URL carries the extension version and browser family; in Chrome and Edge, from 1.21, also a few coarse values after the `#` (plan type, bar on or off, whether the bar found the chat box, the result of the last refresh, an install-age bucket and, from 1.26, whether a usage reading ever came in). A `#` fragment does not reach the server when the page opens; the page sends those values only if you tick its checkbox when you answer the survey. No identifier, organization or usage figure is ever in the URL.
 - The manifest lists five claude.ai API paths, and five read-only `GET` requests to them are all the code makes. Chrome ignores the path in host permissions, though, so it grants access to all of claude.ai and says so at install ("Read and change your data on claude.ai"). What keeps the extension to those five reads is this public code, the signed release checksums and store review, not the browser. See [SECURITY.md](SECURITY.md) for the full permission breakdown and a test you can run yourself.
 - Full privacy policy: <https://claude-monitor.com/privacy>

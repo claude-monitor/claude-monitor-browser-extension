@@ -55,6 +55,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   refreshUsage();   // fetch immediately on install/update
   markInstalledAt();
   updateUninstallUrl();
+  if (details?.reason === 'install') turnBarOnByDefault();
   syncPageScripts();
   if (details?.reason === 'install') openWelcome();
   if (details?.reason === 'update') {
@@ -93,18 +94,30 @@ async function armWhatsNew() {
 async function revokeUnusedScripting() {
   try {
     await syncPageScripts();
+    if (SCRIPTING_REQUIRED) return;
     const { pageBar } = await chrome.storage.local.get('pageBar');
     if (pageBar?.enabled === true) return;
     await chrome.permissions.remove({ permissions: ['scripting'] });
   } catch { /* not granted, or the browser refused: nothing to give back */ }
 }
 
-// ── On-page bar (optional) ────────────────────────────────────────────────
-// Off by default. Turning it on grants access to claude.ai pages plus the
-// `scripting` permission, both OPTIONAL: a required permission added in an
-// update makes Chrome disable the extension for everyone until they re-accept.
-// The scripts are registered at runtime only while the toggle is on and the
+// ── On-page bar ───────────────────────────────────────────────────────────
+// Two parts: the bar itself, and the reader that takes the limits out of each
+// reply (page/stream.js). `pageBar` holds both: { enabled, reader }.
+//
+// Chrome and Edge, new installs (1.29): the bar is on from the start and the
+// reader is off, so nothing looks at replies until the user asks for it. That
+// needs `scripting` as a required permission. It carries no warning of its own
+// and claude.ai was already granted, so the update asks for nothing; one that
+// did would disable the extension for everyone until they re-accept.
+// Updates leave the bar as it was: no `reader` key means the bar was turned on
+// with a click before 1.29, and the reader came with it.
+// Firefox: `scripting` and claude.ai pages are optional, one click turns on both.
+//
+// The scripts are registered at runtime only while their part is on and the
 // grant is in place, and unregistered the moment either goes away.
+
+const SCRIPTING_REQUIRED = chrome.runtime.getManifest().permissions.includes('scripting');
 
 const CLAUDE_PAGES = 'https://claude.ai/*';
 const PAGE_SCRIPTS = [
@@ -112,6 +125,16 @@ const PAGE_SCRIPTS = [
   { id: 'cum-stream', matches: [CLAUDE_PAGES], js: ['page/stream.js'], runAt: 'document_start', world: 'MAIN' },
   { id: 'cum-bar',    matches: [CLAUDE_PAGES], js: ['page/bar.js'],    runAt: 'document_idle' },
 ];
+
+function readerOn(pageBar) {
+  return Boolean(pageBar?.enabled) && pageBar.reader !== false;
+}
+
+async function turnBarOnByDefault() {
+  if (!SCRIPTING_REQUIRED) return;
+  const { pageBar } = await chrome.storage.local.get('pageBar');
+  if (!pageBar) await chrome.storage.local.set({ pageBar: { enabled: true, reader: false } });
+}
 
 async function pageBarGranted() {
   return chrome.permissions.contains({ origins: [CLAUDE_PAGES], permissions: ['scripting'] });
@@ -137,11 +160,11 @@ async function syncPageScriptsNow() {
       .map(s => s.id)
       .filter(id => PAGE_SCRIPTS.some(p => p.id === id));
 
-    if (!(pageBar?.enabled && granted)) {
-      if (registered.length) await chrome.scripting.unregisterContentScripts({ ids: registered });
-      return;
-    }
-    const missing = PAGE_SCRIPTS.filter(p => !registered.includes(p.id));
+    const wanted = !(pageBar?.enabled && granted) ? []
+      : PAGE_SCRIPTS.filter(p => p.id !== 'cum-stream' || readerOn(pageBar));
+    const extra = registered.filter(id => !wanted.some(p => p.id === id));
+    if (extra.length) await chrome.scripting.unregisterContentScripts({ ids: extra });
+    const missing = wanted.filter(p => !registered.includes(p.id));
     if (!missing.length) return;
     await chrome.scripting.registerContentScripts(missing);
     // Registration only covers pages loaded from now on; claude.ai tabs that
@@ -169,7 +192,10 @@ chrome.permissions.onAdded.addListener(async () => {
 // Access revoked from the browser's own extension settings: turn the toggle off
 // too, so the options page and the popup don't claim a bar that can't run.
 chrome.permissions.onRemoved.addListener(async () => {
-  if (!(await pageBarGranted())) await chrome.storage.local.set({ pageBar: { enabled: false } });
+  if (!(await pageBarGranted())) {
+    const { pageBar } = await chrome.storage.local.get('pageBar');
+    await chrome.storage.local.set({ pageBar: { ...pageBar, enabled: false } });
+  }
   syncPageScripts();
   updateUninstallUrl();
 });
@@ -199,7 +225,7 @@ async function consumePageBarRequest() {
     const age = Date.now() - Number(pageBarRequested);
     if (age >= 0 && age < PAGE_BAR_REQUEST_TTL_MS) {
       if (!(await pageBarGranted())) return; // another grant; keep waiting for this one
-      await chrome.storage.local.set({ pageBar: { enabled: true } });
+      await chrome.storage.local.set({ pageBar: { enabled: true, reader: true } });
     }
     await chrome.storage.local.remove('pageBarRequested');
   } catch { /* the page's own handler covers the usual case */ }
@@ -229,7 +255,7 @@ function queueStream(task) {
 // instead of "after your next message". The next reading clears it.
 async function noteStreamMiss(rawOrgId) {
   const { claudePlan, claudeOrgId, pageBar, streamMiss } = await chrome.storage.local.get(['claudePlan', 'claudeOrgId', 'pageBar', 'streamMiss']);
-  if (!(pageBar?.enabled && await pageBarGranted())) return;
+  if (!(readerOn(pageBar) && await pageBarGranted())) return;
   if (claudePlan?.label !== 'Free' || isOtherOrg(streamOrgId(rawOrgId), claudeOrgId)) return;
   await chrome.storage.local.set({ streamMiss: { count: (streamMiss?.count ?? 0) + 1, at: Date.now() } });
   await refreshFreeHint();
@@ -248,9 +274,9 @@ function isOtherOrg(orgId, current) {
 // whether a reply came with it (reopened streams can repeat the event alone).
 async function applyStreamLimits(limits, meta = {}) {
   const { claudePlan, claudeUsage, claudeOrgId, pageBar } = await chrome.storage.local.get(['claudePlan', 'claudeUsage', 'claudeOrgId', 'pageBar']);
-  // Tabs opened before the bar was turned off keep its scripts until they
+  // Tabs opened before the reader was turned off keep its script until they
   // reload (older versions' scripts too); what they relay goes no further.
-  if (!(pageBar?.enabled && await pageBarGranted())) return;
+  if (!(readerOn(pageBar) && await pageBarGranted())) return;
   // A reply in another organization's chat (another tab, another workspace)
   // says nothing about the one shown. Events without an org id can't tell.
   if (isOtherOrg(streamOrgId(meta?.orgId), claudeOrgId)) return;
@@ -1996,7 +2022,7 @@ function markBadgeSignedOut() {
 // instead of an empty badge.
 async function markBadgeFreeNoData() {
   const { pageBar, streamMiss } = await chrome.storage.local.get(['pageBar', 'streamMiss']);
-  const barOn = Boolean(pageBar?.enabled) && await pageBarGranted();
+  const barOn = readerOn(pageBar) && await pageBarGranted();
   chrome.action.setBadgeText({ text: '?' });
   chrome.action.setBadgeBackgroundColor({ color: '#555555' });
   chrome.action.setTitle({ title: `${msg(!barOn ? 'tipFreeBarOff' : streamMiss ? 'barFreeMissed' : 'barFreeWaiting')}\n${BADGE_NAME}` });

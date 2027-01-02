@@ -1,6 +1,7 @@
 /* ─── Claude Usage Monitor: page-world limit reader ──────────────────────────
- * Runs in claude.ai's own JavaScript world, and only after the user turns on
- * the on-page bar. When a reply finishes, claude.ai streams the 5-hour and
+ * Runs in claude.ai's own JavaScript world, and only after the user asks
+ * for it: with the click that turns on the bar on the Free plan and in Firefox,
+ * or in Settings. Never by default. When a reply finishes, claude.ai streams the 5-hour and
  * 7-day limit windows with it; on the Free plan that is the ONLY place the
  * limits exist (/usage answers with every field null there). Two transports
  * carry them:

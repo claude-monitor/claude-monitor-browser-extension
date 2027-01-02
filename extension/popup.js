@@ -514,7 +514,8 @@ function refreshPageBarState() {
   chrome.storage.local.get(['pageBar', 'streamMiss'], ({ pageBar, streamMiss }) => {
     chrome.permissions.contains(PAGE_BAR_PERMS, (granted) => {
       streamMissed = Boolean(streamMiss);
-      pageBarOn = Boolean(pageBar?.enabled && granted);
+      // The Free plan needs the reader too; the bar alone has nothing to show.
+      pageBarOn = Boolean(pageBar?.enabled && pageBar.reader !== false && granted);
       if (noDataEl.style.display !== 'none') renderFreePlanNotice();
     });
   });
@@ -2109,7 +2110,9 @@ function enablePageBar(onEnabled) {
       if (chrome.runtime.lastError) chrome.runtime.openOptionsPage();
       return;
     }
-    chrome.storage.local.set({ pageBar: { enabled: true } }, () => {
+    // Already granted in Chrome and Edge: no grant event comes to clear the stamp.
+    chrome.storage.local.remove('pageBarRequested');
+    chrome.storage.local.set({ pageBar: { enabled: true, reader: true } }, () => {
       pageBarOn = true;
       onEnabled?.();
     });
