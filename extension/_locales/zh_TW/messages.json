@@ -856,5 +856,28 @@
   },
   "optBadgeHint": {
     "message": "「自動」會顯示工作階段，直到某項每週限制達到這個數值且高於工作階段，之後以紅色顯示每週限制，例如 W81。「輪流顯示」每 30 秒切換一次。開啟長條後，不論數字顯示什麼，都能看到每週限制。"
+  },
+  "weekOnTrack": {
+    "message": "依目前速度可用到重設"
+  },
+  "claudeProjection": {
+    "message": "Claude 對每週限制的預測"
+  },
+  "productsWeek": {
+    "message": "本週各產品用量"
+  },
+  "productChats": {
+    "message": "聊天"
+  },
+  "productOther": {
+    "message": "其他"
+  },
+  "productOfLimit": {
+    "message": "每週限制的 $P1$%",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

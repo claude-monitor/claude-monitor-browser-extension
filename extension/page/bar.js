@@ -416,6 +416,15 @@
     return f;
   }
 
+  // claude.ai's own projection for the week, in the weekly tooltip only.
+  function weeklyOutlook(weekly) {
+    const f = state.forecast?.weekly;
+    if (!f?.official || !weekly?.resetTime || !(state.forecast.at > Date.now() - FORECAST_MAX_AGE_MS)) return '';
+    if (!(Math.abs(f.reset - weekly.resetTime) <= SAME_WINDOW_MS)) return '';
+    if (f.onTrack) return `\n${msg('weekOnTrack')}`;
+    return f.eta > Date.now() ? `\n${msg('forecastLine', clock(f.eta), clock(f.reset))}` : '';
+  }
+
   // Share of the window gone, as a percentage of the bar; null without a reset
   // in this window.
   function evenPace(b, spanMs) {
@@ -708,7 +717,7 @@
           pace: evenPace(session, SESSION_SPAN_MS), ...(spent ? {} : sessionExtras(session)) }));
       }
       if (weekly) {
-        const seg = segment(msg('sparkWeekly'), weekly, { compact: pill, withClock: spent, pace: evenPace(weekly, WEEKLY_SPAN_MS) });
+        const seg = segment(msg('sparkWeekly'), weekly, { compact: pill, withClock: spent, pace: evenPace(weekly, WEEKLY_SPAN_MS), extraTitle: weeklyOutlook(weekly) });
         if (spent) segs.unshift(seg); else segs.push(seg);
       }
       bar.append(...segs);

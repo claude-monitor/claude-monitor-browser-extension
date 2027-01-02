@@ -856,5 +856,28 @@
   },
   "optBadgeHint": {
     "message": "Automatique affiche la session jusqu'à ce qu'une limite hebdo atteigne ce chiffre et soit plus remplie que la session ; elle s'affiche alors en rouge, sous la forme W81. L'alternance change toutes les 30 secondes. La barre garde la limite hebdo en vue, quel que soit le chiffre affiché."
+  },
+  "weekOnTrack": {
+    "message": "En bonne voie jusqu'à la réinitialisation"
+  },
+  "claudeProjection": {
+    "message": "Projection de Claude pour votre limite hebdomadaire"
+  },
+  "productsWeek": {
+    "message": "Cette semaine par produit"
+  },
+  "productChats": {
+    "message": "Discussions"
+  },
+  "productOther": {
+    "message": "Autres"
+  },
+  "productOfLimit": {
+    "message": "$P1$ % de votre limite hebdomadaire",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -856,5 +856,28 @@
   },
   "optBadgeHint": {
     "message": "자동은 주간 한도가 이 값에 도달하고 세션보다 높아질 때까지 세션을 표시하고, 그 뒤에는 주간 한도를 W81처럼 빨간색으로 표시합니다. 번갈아는 30초마다 바뀝니다. 막대를 켜면 숫자가 무엇을 표시하든 주간 한도를 볼 수 있습니다."
+  },
+  "weekOnTrack": {
+    "message": "이 속도면 초기화까지 충분합니다"
+  },
+  "claudeProjection": {
+    "message": "Claude가 제공하는 주간 한도 예측"
+  },
+  "productsWeek": {
+    "message": "이번 주 제품별 사용량"
+  },
+  "productChats": {
+    "message": "채팅"
+  },
+  "productOther": {
+    "message": "기타"
+  },
+  "productOfLimit": {
+    "message": "주간 한도의 $P1$%",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

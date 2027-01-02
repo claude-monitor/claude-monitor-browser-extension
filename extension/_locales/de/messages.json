@@ -856,5 +856,28 @@
   },
   "optBadgeHint": {
     "message": "Automatisch zeigt die Sitzung, bis ein Wochenlimit diesen Wert erreicht und voller ist als die Sitzung; dann zeigt es das Wochenlimit in Rot, als W81. Im Wechsel springt alle 30 Sekunden um. Der Balken hält das Wochenlimit im Blick, egal was die Zahl zeigt."
+  },
+  "weekOnTrack": {
+    "message": "Im Plan: reicht bis zum Reset"
+  },
+  "claudeProjection": {
+    "message": "Claudes eigene Prognose für dein Wochenlimit"
+  },
+  "productsWeek": {
+    "message": "Diese Woche nach Produkt"
+  },
+  "productChats": {
+    "message": "Chats"
+  },
+  "productOther": {
+    "message": "Sonstiges"
+  },
+  "productOfLimit": {
+    "message": "$P1$ % deines Wochenlimits",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

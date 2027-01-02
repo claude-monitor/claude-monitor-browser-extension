@@ -96,7 +96,7 @@ let cardPrefs  = {};
 let lastData   = null;
 
 // Optional cards selectable from the View menu (weekly sub-caps + daily routine).
-const OPTIONAL_CARDS = [...SUBCARDS, 'routine', 'extra'];
+const OPTIONAL_CARDS = [...SUBCARDS, 'routine', 'products', 'extra'];
 
 // ── DOM refs ──────────────────────────────────────────────────────────────
 
@@ -220,6 +220,12 @@ const designPct   = $('designPct');
 const designBar   = $('designBar');
 const designReset = $('designReset');
 const designLabel = $('designLabel');
+
+// This week by product
+const productsCard     = $('productsCard');
+const productsList     = $('productsList');
+const productsMenuItem = $('productsMenuItem');
+const productsMenuPct  = $('productsMenuPct');
 
 // Routine (daily runs)
 const routineCard  = $('routineCard');
@@ -614,6 +620,7 @@ function render(data) {
 
   // ── Daily routine runs (count-based; shown whenever the API returns it) ─
   renderRoutineCard(routine);
+  renderProductsCard(data);
 
   // ── Usage credits (mirrors claude.ai /usage) ─────────────────────────
   if (extraOffered(extra) && cardVisible('extra', true)) {
@@ -684,6 +691,11 @@ function forecastText(win, bucket) {
   return msg('forecastAt', formatClock(eta));
 }
 
+function onTrack(win, bucket) {
+  return Boolean(win?.onTrack) && Number(forecastState?.at) > Date.now() - FORECAST_MAX_AGE_MS
+    && Math.abs(Number(win.reset) - Number(bucket?.resetTime)) <= SAME_WINDOW_MS;
+}
+
 function msgsLeftFor(session) {
   const m = msgLeftState;
   const reset = Number(session?.resetTime);
@@ -705,7 +717,7 @@ function renderPace(data) {
   const session = spent ? null : paceLine(forecastState?.session, data?.session, SPARK_SESSION_SPAN, false);
   const weekly = paceLine(forecastState?.weekly, data?.weekly, SPARK_WEEKLY_SPAN, true);
   setPaceRow(sessionForecast, session?.text, '', Boolean(session?.ahead));
-  setPaceRow(weeklyForecast, weekly?.text, '', Boolean(weekly?.ahead));
+  setPaceRow(weeklyForecast, weekly?.text, weekly?.title, Boolean(weekly?.ahead));
   setPaceMark(sessionTick, sessionRingTick, paceStanding(data?.session, SPARK_SESSION_SPAN));
   setPaceMark(weeklyTick, weeklyRingTick, paceStanding(data?.weekly, SPARK_WEEKLY_SPAN));
   const left = spent ? null : msgsLeftFor(data?.session);
@@ -760,10 +772,14 @@ function paceStanding(bucket, spanMs) {
 // PACE_AHEAD_POINTS). Ahead is measured, not estimated, so it takes the usage
 // amber (.pace-row.ahead). Within an even pace there is no line: the hover
 // says so.
+// claude.ai's own weekly projection, when it sends one, settles it either way:
+// "on track" shows too, and replaces the ahead warning it would contradict.
 function paceLine(win, bucket, spanMs, weekly) {
+  const title = win?.official ? msg('claudeProjection') : '';
   const forecast = forecastText(win, bucket);
-  if (forecast) return { text: forecast, ahead: false };
+  if (forecast) return { text: forecast, title, ahead: false };
   if (!showPaceMarker) return null;
+  if (onTrack(win, bucket)) return { text: msg('weekOnTrack'), title, ahead: false };
   const s = paceStanding(bucket, spanMs);
   if (!s?.ahead || (!weekly && s.pct - s.even < PACE_AHEAD_POINTS)) return null;
   return { text: msg('paceAhead', s.by), ahead: true };
@@ -1191,6 +1207,46 @@ function renderRoutineCard(routine) {
   routineCard.title = msg('resetsDaily');
 }
 
+// ── This week by product ────────────────────────────────────────────────────
+
+// The split belongs to the week on screen: once that week resets it's over.
+function productsOffered(data) {
+  return Boolean(data?.products?.length) && Number(data.weekly?.resetTime) > Date.now();
+}
+
+function productName(product) {
+  if (product.key === 'chat') return msg('productChats');
+  if (product.key === 'other') return msg('productOther');
+  return product.name;
+}
+
+function renderProductsCard(data) {
+  const offered = productsOffered(data);
+  const show = offered && cardVisible('products', offered);
+  productsCard.style.display = show ? 'block' : 'none';
+  if (!show) return;
+  productsList.replaceChildren(...data.products.map((product) => {
+    const share = `${Math.round(product.share)}%`;
+    const row = document.createElement('div');
+    row.className = 'product-row';
+    if (product.ofLimit !== null) row.title = msg('productOfLimit', Math.round(product.ofLimit));
+    const name = document.createElement('span');
+    name.className = 'product-name';
+    name.textContent = productName(product);
+    const track = document.createElement('span');
+    track.className = 'product-track';
+    const fill = document.createElement('span');
+    fill.className = 'product-fill';
+    fill.style.width = share;
+    track.append(fill);
+    const pct = document.createElement('span');
+    pct.className = 'product-pct';
+    pct.textContent = share;
+    row.append(name, track, pct);
+    return row;
+  }));
+}
+
 // ── Optional-cards menu ─────────────────────────────────────────────────────
 
 function renderViewMenu(data) {
@@ -1203,7 +1259,8 @@ function renderViewMenu(data) {
   };
   const routineOff = routineOffered(data?.routine);
   const extraOff   = extraOffered(data?.extra);
-  const anyOffered = offered.fable || offered.opus || offered.sonnet || offered.design || routineOff || extraOff;
+  const productsOff = productsOffered(data);
+  const anyOffered = offered.fable || offered.opus || offered.sonnet || offered.design || routineOff || extraOff || productsOff;
   // The options menu is always available (it hosts the theme picker); only the
   // card-toggle section follows the plan's sub-caps.
   if (cardsSection) cardsSection.style.display = anyOffered ? 'block' : 'none';
@@ -1214,6 +1271,7 @@ function renderViewMenu(data) {
   updateMenuItem('sonnet', offered.sonnet, data?.sonnet?.percentage, sonnetMenuItem, sonnetMenuPct);
   updateMenuItem('design', offered.design, data?.design?.percentage, designMenuItem, designMenuPct);
   updateRoutineMenuItem(routineOff, data?.routine);
+  updateMenuItem('products', productsOff, productsOff ? data.products[0].share : null, productsMenuItem, productsMenuPct);
   const extraPctVal = extraOff
     ? (Number.isFinite(data.extra.utilization)
         ? data.extra.utilization
@@ -1223,10 +1281,11 @@ function renderViewMenu(data) {
 
   if (viewAllBtn) {
     const keys = OPTIONAL_CARDS.filter(k =>
-      k === 'routine' ? routineOff : k === 'extra' ? extraOff : offered[k]);
+      k === 'routine' ? routineOff : k === 'extra' ? extraOff : k === 'products' ? productsOff : offered[k]);
     const allShown = keys.length > 0 && keys.every(k =>
       cardVisible(k, k === 'routine' ? true
         : k === 'extra' ? extraOff
+        : k === 'products' ? productsOff
         : (data?.[k]?.percentage ?? null) !== null));
     viewAllBtn.textContent = allShown ? msg('deselectAll') : msg('selectAll');
   }
@@ -1263,6 +1322,8 @@ function toggleCard(key) {
     ? routineOffered(lastData?.routine)
     : key === 'extra'
     ? extraOffered(lastData?.extra)
+    : key === 'products'
+    ? productsOffered(lastData)
     : (lastData?.[key]?.percentage ?? null) !== null;
   // Flip current effective visibility into an explicit, persisted preference.
   cardPrefs[key] = !cardVisible(key, hasData);
@@ -1274,12 +1335,14 @@ function toggleAllCards() {
   const keys = OPTIONAL_CARDS.filter(k => {
     if (k === 'routine') return routineOffered(lastData?.routine);
     if (k === 'extra')   return extraOffered(lastData?.extra);
+    if (k === 'products') return productsOffered(lastData);
     const pct = lastData ? (lastData[k]?.percentage ?? null) : null;
     return subcapOffered(k, pct !== null);
   });
   const allShown = keys.length > 0 && keys.every(k => {
     if (k === 'routine') return cardVisible('routine', true);
     if (k === 'extra')   return cardVisible('extra', extraOffered(lastData?.extra));
+    if (k === 'products') return cardVisible('products', true);
     const pct = lastData ? (lastData[k]?.percentage ?? null) : null;
     return cardVisible(k, pct !== null);
   });
