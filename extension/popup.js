@@ -1395,7 +1395,7 @@ const STORED_KEYS = [
   'reviewNudgeDismissed', 'reviewNudgeSnoozedUntil', 'reviewMoment', 'reviewOpenDays',
   'usageHistory', 'historyCutAt', 'showSparkline', 'showPaceMarker', 'forecast', 'msgLeft', 'pageBar',
   'whatsNew', 'pinHintDismissed', 'winPromoDismissed', 'winPromoUpdate', 'ccPromoShown', 'claudeCodeSeen',
-  'waitlistNudgeDismissed', 'notifSettings', 'alertsNudgeDismissed', 'alertsNudgeFirstSeen',
+  'waitlistNudgeDismissed', 'waitlistFirstSeen', 'notifSettings', 'alertsNudgeDismissed', 'alertsNudgeFirstSeen',
 ];
 
 function loadData() {
@@ -1502,9 +1502,10 @@ function renderNotices(c) {
     [alertsNudgeDue(c.notifSettings, c.notifGranted, c.alertsNudgeDismissed, c.alertsNudgeFirstSeen),
       () => showAlertsNudge(c.notifSettings, c.alertsNudgeFirstSeen)],
     [pinHintDue(c.onToolbar, c.pinHintDismissed, c.installedAt, now), showPinHint],
+    [waitlistDue(c) && waitlistGoesFirst(c.waitlistFirstSeen), () => showWaitlistNudge(c.waitlistFirstSeen)],
     [reviewOpen && c.openDays >= REVIEW_NUDGE_MIN_DAYS, () => showReviewNudge(REVIEW_COPY.days)],
     [winPromoDue(c.installedAt, c.winPromoDismissed, c.winPromoUpdate, now), () => showWinPromo(c.winPromoUpdate)],
-    [!c.waitlistNudgeDismissed && c.openDays >= WAITLIST_NUDGE_MIN_DAYS, () => { waitlistNudge.style.display = 'flex'; }],
+    [waitlistDue(c), () => showWaitlistNudge(c.waitlistFirstSeen)],
   ];
   order.find(([due]) => due)?.[1]();
 }
@@ -1732,7 +1733,25 @@ function dismissCcPromo() {
 // ── Pro waitlist nudge ────────────────────────────────────────────────────
 // The waitlist only lived on the landing page and collected nothing in three
 // months; the people who would pay for sync are the ones opening this popup.
-// Last in the order: it only gets an open no other notice wants.
+// The review ask by days and the Windows promo stay until someone answers
+// them, so in last place this one rarely got an open. For three calendar days
+// from the first time it shows it goes ahead of those two; then it drops back
+// to last, where it only gets an open no other notice wants.
+const WAITLIST_FIRST_DAYS = 3;
+
+function waitlistDue(c) {
+  return !c.waitlistNudgeDismissed && c.openDays >= WAITLIST_NUDGE_MIN_DAYS;
+}
+
+function waitlistGoesFirst(firstSeen) {
+  const today = new Date().toISOString().slice(0, 10);
+  return !firstSeen || (Date.parse(today) - Date.parse(firstSeen)) / 86400000 < WAITLIST_FIRST_DAYS;
+}
+
+function showWaitlistNudge(firstSeen) {
+  waitlistNudge.style.display = 'flex';
+  if (!firstSeen) chrome.storage.local.set({ waitlistFirstSeen: new Date().toISOString().slice(0, 10) });
+}
 
 function dismissWaitlistNudge() {
   chrome.storage.local.set({ waitlistNudgeDismissed: true });
